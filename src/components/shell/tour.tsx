@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { pickTarget, planStep, readTourSeen, TOUR_STEPS, writeTourSeen } from "./tour-steps";
 
 type Rect = { top: number; left: number; width: number; height: number };
-type Placement = "right" | "bottom" | "left";
+type Placement = "right" | "bottom" | "left" | "top";
 
 const GAP = 14;
 const POPOVER_WIDTH = 340;
@@ -51,6 +51,18 @@ function place(rect: Rect): { placement: Placement; top: number; left: number; w
   return { placement: "left", top: clampTop(rect.top - 8), left: Math.max(rect.left - GAP - width, 12), width };
 }
 
+type Position = { placement: Placement; top: number; left: number; width: number };
+
+/** Com a altura real do balão: se passar do rodapé da tela, sobe para cima do alvo ou encosta na margem de baixo. */
+function fit(pos: Position, height: number, rect: Rect | null): Position {
+  const vh = window.innerHeight;
+  if (pos.top + height <= vh - 12) return pos;
+  if (rect && pos.placement === "bottom" && rect.top - GAP - height >= 12) {
+    return { ...pos, placement: "top", top: rect.top - GAP - height };
+  }
+  return { ...pos, top: Math.max(vh - 12 - height, 12) };
+}
+
 function center(): { placement: Placement; top: number; left: number; width: number } {
   const width = Math.min(POPOVER_WIDTH, window.innerWidth - 24);
   return { placement: "bottom", top: Math.max(window.innerHeight / 2 - 120, 12), left: (window.innerWidth - width) / 2, width };
@@ -67,6 +79,7 @@ export function Tour() {
   const narrations = useRef(new Map<number, Narration>());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [dialogH, setDialogH] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -177,6 +190,12 @@ export function Tour() {
     };
   }, [active, sound, shown, index]);
 
+  // Mede o balão depois de pintar, para que ele caiba inteiro na tela (celular).
+  useLayoutEffect(() => {
+    const h = dialogRef.current?.offsetHeight ?? 0;
+    if (h !== dialogH) setDialogH(h);
+  }, [dialogH, active, index, found, lostIndex, sound, voice]);
+
   useEffect(() => {
     if (step && shown) dialogRef.current?.focus();
   }, [step, shown]);
@@ -233,7 +252,8 @@ export function Tour() {
   const next = () => (last ? close() : setIndex((i) => i + 1));
   const prev = () => setIndex((i) => Math.max(i - 1, 0));
 
-  const pos = rect ? place(rect) : lost ? center() : null;
+  const placed = rect ? place(rect) : lost ? center() : null;
+  const pos = placed && dialogH ? fit(placed, dialogH, rect) : placed;
   const voiceStatus = sound && voice?.index === index ? voice.status : null;
 
   return (
