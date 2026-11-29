@@ -15,6 +15,7 @@ const POPOVER_WIDTH = 340;
 const PAD = 6;
 const POLL_MS = 150;
 const POLL_MAX = 40;
+const NAV_POLL_MAX = 200;
 
 type Narration = { audio: string; mime: string } | "sem-voz";
 type VoiceStatus = "carregando" | "sem-voz" | "erro" | null;
@@ -125,11 +126,14 @@ export function Tour() {
         const el = findTarget(plan.target);
         if (el) return attach(el);
       }
-      if (plan.kind === "navigate" && !navigated) {
-        navigated = true;
-        router.push(plan.href);
-      }
-      if (++tries > POLL_MAX) return setLostIndex(index);
+      if (plan.kind === "navigate") {
+        if (!navigated) {
+          navigated = true;
+          router.push(plan.href);
+        }
+        // A tela de destino pode demorar a carregar (primeira compilação, rede lenta): espera mais antes de desistir.
+        if (++tries > NAV_POLL_MAX) return setLostIndex(index);
+      } else if (++tries > POLL_MAX) return setLostIndex(index);
       timer = window.setTimeout(attempt, POLL_MS);
     };
     attempt();
