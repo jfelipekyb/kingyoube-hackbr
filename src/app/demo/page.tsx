@@ -18,11 +18,11 @@ function scriptSteps(padariaId: string | null): ScriptStep[] {
     { title: "Rodar a equipe", what: "Clique em “Rodar a equipe” e acompanhe Captura, Apuração, Conciliador, Conferente, Analista, Tesouraria, Vigia e Mensageiro.", href: "/", cta: "Rodar a equipe" },
     { title: "Carteira", what: "A Padaria Boa Massa aparece no topo: é o cliente com mais dinheiro em risco. Abra o detalhe da nota 1.284 do Moinho.", href: "/carteira", cta: "Abrir a Carteira" },
     { title: "Semáforo de fornecedores", what: "Equipamentos Forno Forte está vermelho (não recolheu e recusou) e Moinho Estrela está amarelo (não recolheu e ainda não recusou).", href: `/fornecedores${cliente}`, cta: "Abrir Fornecedores" },
-    { title: "RAD do C2", what: "Prepare a proposta da nota 1.284 e envie. Como Ana Analista, tente gerar o DARF: o servidor bloqueia.", href: `/rad${cliente}`, cta: "Abrir RAD" },
+    { title: "RAD do C2", what: "Como Ana Analista, prepare a proposta da nota 1.284 e envie ao contador. A tela mostra o bloqueio e a razão: quem envia não aprova, e agente nunca aprova. Se a Ana clicar em Aprovar, o servidor recusa.", href: `/rad${cliente}`, cta: "Abrir RAD" },
     { title: "Aprovação do contador", what: "No cabeçalho, troque o papel para Carlos Contador e aprove a proposta. Quem enviou não pode aprovar.", href: `/rad${cliente}`, cta: "Abrir a fila do contador" },
     { title: "DARF", what: "Ainda como contador, gere o DARF: Pix, código de barras e PDF. DARF gerado ainda não é DARF pago.", href: `/rad${cliente}`, cta: "Abrir RAD" },
     { title: "Mensagem", what: "O Mensageiro envia o DARF ao financeiro por e-mail e mostra a prévia do WhatsApp (simulado). Depois, sincronize os recolhimentos: a Receita confirma o pagamento.", href: "/sincronizacao", cta: "Abrir Sincronização" },
-    { title: "Kim por voz", what: "Pergunte “Kim, o que eu preciso decidir hoje?”. Ela responde com os números da base, por voz quando a voz está ligada, e sempre com legenda.", href: "/kim", cta: "Falar com a Kim" },
+    { title: "Kim por voz", what: "Pergunte “Kim, o que eu preciso decidir hoje?”. Ela responde com os números da base, por voz quando a voz está ligada, e sempre com legenda. Depois pergunte “Kim, aprova a guia” e veja a recusa: a Kim não aprova nem gera nada.", href: "/kim", cta: "Falar com a Kim" },
   ];
 }
 
