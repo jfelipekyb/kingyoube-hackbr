@@ -20,6 +20,16 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
     setOpen(false);
   }
 
+  // Alargar a janela até o layout de desktop esconde a gaveta: fecha para soltar a rolagem.
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => desktop.matches && setOpen(false);
+    onChange();
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
