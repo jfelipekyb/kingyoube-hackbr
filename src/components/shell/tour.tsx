@@ -18,7 +18,7 @@ const POLL_MAX = 40;
 const NAV_POLL_MAX = 200;
 
 type Narration = { audio: string; mime: string } | "sem-voz";
-type VoiceStatus = "carregando" | "sem-voz" | "erro" | null;
+type VoiceStatus = "carregando" | "sem-voz" | "bloqueado" | "erro" | null;
 
 function findTarget(target: string): HTMLElement | null {
   const list = [...document.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`)];
@@ -167,7 +167,9 @@ export function Tour() {
       setVoice({ index, status: null });
       const audio = new Audio(`data:${n.mime};base64,${n.audio}`);
       audioRef.current = audio;
-      audio.play().catch(() => setVoice({ index, status: "erro" }));
+      audio
+        .play()
+        .catch((e: unknown) => setVoice({ index, status: e instanceof DOMException && e.name === "NotAllowedError" ? "bloqueado" : "erro" }));
     };
     const cached = narrations.current.get(index);
     if (cached) playClip(cached);
@@ -254,7 +256,13 @@ export function Tour() {
 
   const placed = rect ? place(rect) : lost ? center() : null;
   const pos = placed && dialogH ? fit(placed, dialogH, rect) : placed;
-  const voiceStatus = sound && voice?.index === index ? voice.status : null;
+  const voiceStatus = voice?.index === index ? voice.status : null;
+  // O navegador pode barrar o som que chega depois do clique; aqui o clique toca direto.
+  const playAgain = () =>
+    audioRef.current
+      ?.play()
+      .then(() => setVoice({ index, status: null }))
+      .catch(() => setVoice({ index, status: "erro" }));
 
   return (
     <>
@@ -299,8 +307,8 @@ export function Tour() {
               type="button"
               onClick={() => setSound((v) => !v)}
               aria-pressed={sound}
-              aria-label={sound ? "Desligar a narração da Kim" : "Ligar a narração da Kim"}
-              title={sound ? "Narração da Kim ligada" : "Narração da Kim desligada"}
+              aria-label={sound ? "Desligar a narração da Kim (voz sintética)" : "Ligar a narração da Kim (voz sintética)"}
+              title={sound ? "Narração da Kim ligada (voz sintética)" : "Narração da Kim desligada (voz sintética)"}
               className="ml-auto rounded-kyb-botao p-1 text-kyb-mudo hover:bg-kyb-canvas-2 hover:text-kyb-azul focus-visible:outline-2 focus-visible:outline-kyb-azul-2 aria-pressed:text-kyb-azul"
             >
               {sound ? <Volume2 aria-hidden className="size-4" strokeWidth={1.75} /> : <VolumeX aria-hidden className="size-4" strokeWidth={1.75} />}
@@ -317,13 +325,22 @@ export function Tour() {
           <p id={textId} className="text-[15px] leading-relaxed" aria-live="polite">
             {step.text}
           </p>
-          {voiceStatus ? (
-            <p className="mt-2 text-secundario text-kyb-mudo" role="status">
+          {sound ? (
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-secundario text-kyb-mudo" role="status">
               {voiceStatus === "carregando"
-                ? "Carregando a voz da Kim…"
+                ? "Carregando a voz sintética da Kim…"
                 : voiceStatus === "sem-voz"
                   ? "Voz desligada nesta instalação: siga pelo texto."
-                  : "A voz não tocou agora. Siga pelo texto ou desligue o som."}
+                  : voiceStatus === "bloqueado"
+                    ? "O navegador segurou o som deste passo."
+                    : voiceStatus === "erro"
+                      ? "A voz não tocou agora. Siga pelo texto ou desligue o som."
+                      : "Narração em voz sintética da Kim."}
+              {voiceStatus === "bloqueado" ? (
+                <Button variant="outline" size="sm" onClick={playAgain}>
+                  Ouvir este passo
+                </Button>
+              ) : null}
             </p>
           ) : null}
           <div className="mt-4 flex items-center gap-2">
@@ -339,7 +356,7 @@ export function Tour() {
               </Button>
             </div>
           </div>
-          <p className={cn("mt-3 text-secundario text-kyb-mudo")}>Setas avançam e voltam · Esc pula · som desligado por padrão</p>
+          <p className={cn("mt-3 text-secundario text-kyb-mudo")}>Setas avançam e voltam · Esc pula · narração em voz sintética, desligada por padrão</p>
         </div>
       ) : null}
     </>
