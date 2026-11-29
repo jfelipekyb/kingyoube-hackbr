@@ -56,7 +56,7 @@ export function RadActions({ p, supplierRed, role, actor }: { p: ActionProposal;
     const json = (await res.json().catch(() => ({}))) as { erro?: string };
     setBusy(null);
     if (!res.ok || json.erro) {
-      setError(json.erro ?? "Não foi possível concluir.");
+      setError(json.erro ?? "Não foi possível concluir. Recarregue a página e tente de novo.");
       setShake(false);
       requestAnimationFrame(() => setShake(true));
       router.refresh();
@@ -145,7 +145,7 @@ export function RadActions({ p, supplierRed, role, actor }: { p: ActionProposal;
               <XCircle aria-hidden strokeWidth={1.75} /> Recusar
             </Button>
           </div>
-          {role === "analista" && <p className="text-sm text-kyb-mudo">Você está como Analista: a decisão é do contador, e o servidor recusa.</p>}
+          {role === "analista" && <p className="text-sm text-kyb-mudo">Você está como Analista: quem envia não aprova, e agente nunca aprova. A decisão é do contador; se você tentar, o servidor recusa.</p>}
         </div>
       )}
 

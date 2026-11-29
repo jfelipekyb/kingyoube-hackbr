@@ -75,3 +75,8 @@
   right: 28px;
   transform: rotate(135deg);
 }
+.kyb-balao-tour[data-placement="top"]::before {
+  bottom: -7px;
+  right: 28px;
+  transform: rotate(-45deg);
+}
