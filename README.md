@@ -14,7 +14,7 @@ Projeto da **KingYouBe** no **Hack Brasil 2026**.
 
 Escritório contábil não acha gente. Quem ele tem passa o dia conferindo nota por nota, um trabalho repetitivo que desperdiça quem sabe pensar.
 
-A reforma tributária criou mais trabalho. A Receita Federal agora apura a CBS de cada nota fiscal e publica o resultado por API: débitos, créditos, pagamentos e recolhimentos. Alguém precisa conferir isso com as notas, cliente por cliente. Quando o fornecedor não recolhe a parte dele, o crédito do cliente fica travado. Desde novembro de 2026, o comprador pode recolher no lugar do fornecedor (recolhimento pelo adquirente, RAD), mas alguém precisa decidir quanto, quando e com que prova.
+A reforma tributária criou mais trabalho. A Receita Federal agora apura a CBS de cada nota fiscal e publica o resultado por API: débitos, créditos, pagamentos e recolhimentos. Alguém precisa conferir isso com as notas, cliente por cliente. Quando o fornecedor não recolhe a parte dele, o crédito do cliente fica travado. A Receita já disponibiliza, desde novembro de 2026, a API para o comprador recolher no lugar do fornecedor (recolhimento pelo adquirente, RAD), e o uso começa com a CBS, em 1º de janeiro de 2027. Alguém precisa decidir quanto, quando e com que prova.
 
 ## A equipe digital
 
@@ -116,6 +116,7 @@ Sem chaves de parceiros, tudo funciona em modo simulado: e-mail simulado, Kim em
 - **E-mail real depende do domínio na Resend:** sem domínio verificado, o envio fica restrito ou simulado.
 - **WhatsApp e ligação simulados:** o adaptador da Nvoip entra na S9; hoje a mensagem aparece como prévia.
 - **Sem login de verdade:** o papel (Analista ou Contador) é trocado no cabeçalho. Em modo `REAL`, as rotas sensíveis exigem `CRON_SECRET`.
+- A demonstração usa datas de novembro de 2026 (DEMO_TODAY) para simular a operação que começa em 2027.
 - O que ainda depende de decisão está em [`docs/PENDENCIAS.md`](docs/PENDENCIAS.md); o plano, em [`docs/08-BACKLOG.md`](docs/08-BACKLOG.md).
 
 ## Time
