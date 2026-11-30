@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
 import { isSimulado } from "@/lib/config";
-import { clientIp, reiniciarDemo } from "@/services/demo";
+import { clientIp, prepareDemo, reiniciarDemo, wantsPrepared } from "@/services/demo";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   if (!isSimulado()) return NextResponse.json({ erro: "reinício só existe no modo SIMULADO" }, { status: 409 });
-  const result = await reiniciarDemo(getDb(), clientIp(request.headers));
+  const preparado = await wantsPrepared(request);
+  const db = getDb();
+  const result = await reiniciarDemo(db, clientIp(request.headers));
   if (result.status === "indisponivel") {
     return NextResponse.json({ erro: "reinício só existe no modo SIMULADO" }, { status: 409 });
   }
@@ -17,5 +20,7 @@ export async function POST(request: Request) {
       { status: 429, headers: { "Retry-After": String(result.retryAfterSeconds) } },
     );
   }
-  return NextResponse.json({ ok: true, counts: result.counts });
+  if (!preparado) return NextResponse.json({ ok: true, counts: result.counts });
+  const prepared = await prepareDemo(db, { actor: "sistema:reiniciar" });
+  return NextResponse.json({ ok: true, counts: result.counts, preparado: true, runId: prepared.runId });
 }

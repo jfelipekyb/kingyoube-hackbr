@@ -98,3 +98,17 @@ export async function reiniciarDemo(db: Db, ip: string, env: Env = process.env, 
   const counts = await resetDemo(db, "sistema:reiniciar", "botão público", env);
   return { status: "ok", counts };
 }
+
+export { hasFinishedRun, prepareDemo, PrepareError, type PrepareResult } from "./prepare";
+
+/** Corpo opcional `{ "preparado": true }` de reset e reiniciar: depois de recriar a base, roda a equipe. */
+export async function wantsPrepared(request: Request): Promise<boolean> {
+  const text = await request.text().catch(() => "");
+  if (!text.trim()) return false;
+  try {
+    const body: unknown = JSON.parse(text);
+    return !!body && typeof body === "object" && (body as Record<string, unknown>).preparado === true;
+  } catch {
+    return false;
+  }
+}
