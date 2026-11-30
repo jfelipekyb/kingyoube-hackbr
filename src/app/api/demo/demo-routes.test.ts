@@ -76,12 +76,12 @@ describe("POST /api/demo/reset", () => {
 describe("POST /api/demo/reiniciar", () => {
   it("2× no mesmo minuto pelo mesmo IP → 429; outro IP passa", async () => {
     vi.stubEnv("RECEITA_MODE", "SIMULADO");
-    const first = await reiniciar(req("/api/demo/reiniciar", { "x-forwarded-for": "203.0.113.7" }));
+    const first = await reiniciar(req("/api/demo/reiniciar", { "x-forwarded-for": "203.0.113.7" }, { preparado: false }));
     expect(first.status).toBe(200);
-    const second = await reiniciar(req("/api/demo/reiniciar", { "x-forwarded-for": "203.0.113.7" }));
+    const second = await reiniciar(req("/api/demo/reiniciar", { "x-forwarded-for": "203.0.113.7" }, { preparado: false }));
     expect(second.status).toBe(429);
     expect(second.headers.get("Retry-After")).toBeTruthy();
-    const other = await reiniciar(req("/api/demo/reiniciar", { "x-forwarded-for": "198.51.100.2" }));
+    const other = await reiniciar(req("/api/demo/reiniciar", { "x-forwarded-for": "198.51.100.2" }, { preparado: false }));
     expect(other.status).toBe(200);
     const [n] = await db.select({ n: count() }).from(invoices);
     expect(Number(n.n)).toBe(412);
@@ -90,14 +90,14 @@ describe("POST /api/demo/reiniciar", () => {
   it("2 chamadas simultâneas do mesmo IP → só uma reinicia", async () => {
     vi.stubEnv("RECEITA_MODE", "SIMULADO");
     const headers = { "x-forwarded-for": "192.0.2.50" };
-    const results = await Promise.all([reiniciar(req("/api/demo/reiniciar", headers)), reiniciar(req("/api/demo/reiniciar", headers))]);
+    const results = await Promise.all([reiniciar(req("/api/demo/reiniciar", headers, { preparado: false })), reiniciar(req("/api/demo/reiniciar", headers, { preparado: false }))]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 429]);
   });
 
-  it("com `preparado` recria a base e roda a equipe; o limite por IP vale igual", async () => {
+  it("sem corpo (botão público), `preparado` é o padrão: recria a base e roda a equipe; o limite por IP vale igual", async () => {
     vi.stubEnv("RECEITA_MODE", "SIMULADO");
     const headers = { "x-forwarded-for": "192.0.2.77" };
-    const res = await reiniciar(req("/api/demo/reiniciar", headers, { preparado: true }));
+    const res = await reiniciar(req("/api/demo/reiniciar", headers));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, preparado: true });
     expect(await db.select({ status: agentRuns.status }).from(agentRuns)).toEqual([{ status: "concluida" }]);

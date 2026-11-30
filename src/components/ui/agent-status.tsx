@@ -15,7 +15,8 @@ export function CheckDraw({ className }: { className?: string }) {
 }
 
 /** Ícone do agente com o estado: anel verde pulsando ao trabalhar, check desenhado ao terminar. */
-export function AgentStatus({ name, icon: Icon, state, className }: { name: string; icon: LucideIcon; state: AgentState; className?: string }) {
+/** Sem `name`, mostra só o ícone; `label` diz ao leitor de tela de quem é o estado. */
+export function AgentStatus({ name, label, icon: Icon, state, className }: { name?: string; label?: string; icon: LucideIcon; state: AgentState; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-sm font-semibold", className)} data-agent-state={state}>
       <span
@@ -28,8 +29,8 @@ export function AgentStatus({ name, icon: Icon, state, className }: { name: stri
       >
         {state === "feito" ? <CheckDraw /> : state === "revisado_divergente" || state === "erro" ? <CircleAlert aria-hidden className="size-4" strokeWidth={2} /> : <Icon aria-hidden className="size-4" strokeWidth={1.75} />}
       </span>
-      <span>
-        {name}
+      <span className={name ? undefined : "sr-only"}>
+        {name ?? label}
         <span className="sr-only"> — {STATE_LABEL[state]}</span>
       </span>
     </span>

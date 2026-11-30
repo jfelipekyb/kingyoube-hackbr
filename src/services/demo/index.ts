@@ -102,13 +102,14 @@ export async function reiniciarDemo(db: Db, ip: string, env: Env = process.env, 
 export { hasFinishedRun, prepareDemo, PrepareError, type PrepareResult } from "./prepare";
 
 /** Corpo opcional `{ "preparado": true }` de reset e reiniciar: depois de recriar a base, roda a equipe. */
-export async function wantsPrepared(request: Request): Promise<boolean> {
+export async function wantsPrepared(request: Request, fallback = false): Promise<boolean> {
   const text = await request.text().catch(() => "");
-  if (!text.trim()) return false;
+  if (!text.trim()) return fallback;
   try {
     const body: unknown = JSON.parse(text);
-    return !!body && typeof body === "object" && (body as Record<string, unknown>).preparado === true;
+    const value = !!body && typeof body === "object" ? (body as Record<string, unknown>).preparado : undefined;
+    return typeof value === "boolean" ? value : fallback;
   } catch {
-    return false;
+    return fallback;
   }
 }

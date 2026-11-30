@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getDb } from "@/db/client";
 import { cn } from "@/lib/utils";
 import { DEMO_USERS } from "@/seed/demo-data";
+import { agentLabel, personLabel } from "@/services/equipe/agents";
 import { actorKind, listAudit, type ActorKind } from "@/services/auditoria";
 
 const FILTERS: { value: ActorKind | undefined; label: string }[] = [
@@ -21,31 +22,43 @@ const KIND_LABEL: Record<ActorKind, string> = { humano: "Pessoa", agente: "Agent
 
 const KIND_ICON = { humano: UserRound, agente: Bot, sistema: Settings2 } as const;
 
-const USER_NAMES = new Map(DEMO_USERS.map((u) => [`usuario:${u.id}`, u.name]));
+const USER_NAMES = new Map(DEMO_USERS.map((u) => [`usuario:${u.id}`, personLabel(u.role) ?? u.name]));
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "medium", timeZone: "America/Sao_Paulo" });
 
-export default async function AuditoriaPage({ searchParams }: { searchParams: Promise<{ ator?: string }> }) {
-  const { ator } = await searchParams;
-  const kind = FILTERS.find((f) => f.value === ator)?.value;
-  const rows = await listAudit(getDb(), { kind });
+export default async function AuditoriaPage({ searchParams }: { searchParams: Promise<{ ator?: string; resultado?: string }> }) {
+  const { ator, resultado } = await searchParams;
+  const blocked = resultado === "negado";
+  const kind = blocked ? undefined : FILTERS.find((f) => f.value === ator)?.value;
+  const rows = await listAudit(getDb(), { kind, result: blocked ? "negado" : undefined });
   return (
     <>
       <PageHeader title="Auditoria" description="Quem fez o quê, quando e com que resultado. A trilha só recebe linhas novas: nada é alterado nem apagado." />
-      <div className="mb-4 inline-flex gap-1 rounded-kyb-botao border border-kyb-linha bg-kyb-branco p-1" role="group" aria-label="Filtrar por ator">
+      <div className="mb-4 inline-flex flex-wrap gap-1 rounded-kyb-botao border border-kyb-linha bg-kyb-branco p-1" role="group" aria-label="Filtrar por ator">
         {FILTERS.map((f) => (
           <Link
             key={f.label}
             href={f.value ? `/auditoria?ator=${f.value}` : "/auditoria"}
-            aria-current={kind === f.value ? "true" : undefined}
+            aria-current={!blocked && kind === f.value ? "true" : undefined}
             className={cn(
               "rounded-kyb-botao px-3 py-1.5 text-sm font-semibold transition-colors duration-150 ease-kyb focus-visible:outline-2 focus-visible:outline-kyb-azul-2",
-              kind === f.value ? "bg-kyb-azul text-kyb-branco" : "text-kyb-azul hover:bg-kyb-canvas-2",
+              !blocked && kind === f.value ? "bg-kyb-azul text-kyb-branco" : "text-kyb-azul hover:bg-kyb-canvas-2",
             )}
           >
             {f.label}
           </Link>
         ))}
+        <Link
+          href="/auditoria?resultado=negado"
+          aria-current={blocked ? "true" : undefined}
+          className={cn(
+            "rounded-kyb-botao px-3 py-1.5 text-sm font-semibold transition-colors duration-150 ease-kyb focus-visible:outline-2 focus-visible:outline-kyb-azul-2",
+            blocked ? "bg-kyb-azul text-kyb-branco" : "text-kyb-azul hover:bg-kyb-canvas-2",
+          )}
+          data-testid="auditoria-bloqueadas"
+        >
+          Bloqueadas
+        </Link>
       </div>
       <Card className="py-0">
         <Table>
@@ -79,7 +92,7 @@ export default async function AuditoriaPage({ searchParams }: { searchParams: Pr
                       {KIND_LABEL[k]}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-secundario">{USER_NAMES.get(r.actor) ?? r.actor}</TableCell>
+                  <TableCell className="text-secundario">{USER_NAMES.get(r.actor) ?? (r.actor.startsWith("agente:") ? agentLabel(r.actor.slice("agente:".length)) : r.actor)}</TableCell>
                   <TableCell>{r.action}</TableCell>
                   <TableCell>{r.entityId ? `${r.entity} · ${r.entityId}` : r.entity}</TableCell>
                   <TableCell>{r.result}</TableCell>

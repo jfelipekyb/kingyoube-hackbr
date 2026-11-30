@@ -146,6 +146,12 @@ export function RadActions({ p, supplierRed, role, actor }: { p: ActionProposal;
             </Button>
           </div>
           {role === "analista" && <p className="text-sm text-kyb-mudo">Você está como Analista: quem envia não aprova, e agente nunca aprova. A decisão é do contador; se você tentar, o servidor recusa.</p>}
+          <div className="flex flex-wrap items-center gap-2 border-t border-kyb-linha pt-3">
+            <Button variant="outline" size="sm" onClick={() => call("generate-darf")} disabled={busy !== null} data-testid="rad-darf-antes">
+              <FileText aria-hidden strokeWidth={1.75} /> Gerar DARF antes da aprovação
+            </Button>
+            <span className="text-sm text-kyb-mudo">Teste a trava: sem aprovação, o servidor recusa e a tentativa vai para a auditoria.</span>
+          </div>
         </div>
       )}
 

@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function PageHeader({ title, description }: { title: string; description?: string }) {
+export function PageHeader({ title, description }: { title: string; description?: React.ReactNode }) {
   return (
     <div className="mb-6 min-w-0 [overflow-wrap:anywhere]">
       <h1>{title}</h1>

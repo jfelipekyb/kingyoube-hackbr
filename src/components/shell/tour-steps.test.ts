@@ -11,8 +11,8 @@ describe("tour guiado (docs/10, seção 5)", () => {
     const sala = readFileSync("src/app/sala-da-equipe.tsx", "utf8");
     expect(sala).toContain('data-tour="rodar-equipe"');
     expect(sala).toContain('data-tour={isConferente ? "conferente" : undefined}');
-    expect(TOUR_STEPS[1].text).toBe("Clique aqui e veja a equipe trabalhar: capturar notas, buscar a apuração na Receita, conciliar e conferir.");
-    expect(TOUR_STEPS[2].text).toBe("O Conferente refaz tudo do zero. Nenhum agente aprova o próprio trabalho.");
+    expect(TOUR_STEPS[1].text).toBe("Clique aqui e veja a equipe trabalhar: o Hiro reúne as notas, o Akira busca a apuração na Receita, a Yui concilia e o Shin confere.");
+    expect(TOUR_STEPS[2].text).toBe("O Shin, revisor, refaz tudo do zero. Nenhum agente aprova o próprio trabalho.");
   });
 
   it("os 8 passos sempre aparecem: sem o alvo na tela, o passo navega até a página dele", () => {

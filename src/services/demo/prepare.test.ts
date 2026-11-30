@@ -5,6 +5,8 @@ import type { Db } from "@/db/types";
 import { formatBRL } from "@/lib/money";
 import { seedDemo } from "@/seed/seed";
 import { portfolioMetrics, portfolioTotals } from "@/services/carteira/metrics";
+import { teamDelivery } from "@/services/equipe/delivery";
+import { capacityValue, returnedHours } from "@/services/equipe/hours";
 import { RECEITA_DOCS_BASE, WATCHED_PAGES } from "@/services/receita/contract";
 import type { Scraper } from "@/services/vigia/scrape";
 import { createTestDb } from "@/test/db";
@@ -41,6 +43,10 @@ beforeAll(async () => {
 afterAll(() => close());
 
 describe("prepareDemo (S10)", () => {
+  it("sem rodada concluída, a faixa da Sala não tem números (mostra Ver resultados prontos)", async () => {
+    expect(await teamDelivery(db)).toBeNull();
+  });
+
   it("roda a rodada completa e a Carteira bate com docs/06", async () => {
     const r = await prepareDemo(db, opts());
     expect(r.status).toBe("preparada");
@@ -57,6 +63,18 @@ describe("prepareDemo (S10)", () => {
     expect(run.status).toBe("concluida");
     expect(run.steps.kim?.summary).toBe("Resumo pronto: 3 decisões esperam o contador.");
   }, 120_000);
+
+  it("faixa da Sala depois de Ver resultados prontos: mesmos números da Carteira e da tela Equipe (docs/06)", async () => {
+    const d = (await teamDelivery(db))!;
+    const totals = portfolioTotals(await portfolioMetrics(db));
+    const hours = await returnedHours(db);
+    expect(d).toEqual({ riskCents: totals.riskCents, lockedCents: totals.lockedCents, decisions: totals.decisions, lastRunHours: hours.lastRun!.hours, capacity: hours.capacity });
+    expect(formatBRL(d.riskCents)).toBe("R$ 1.519,50");
+    expect(formatBRL(d.lockedCents)).toBe("R$ 1.236,50");
+    expect(d.decisions).toBe(3);
+    expect(d.capacity.hourCostCents).toBe(5000n);
+    expect(d.capacity.monthlyCents).toBe(capacityValue(hours.lastRun!.minutes, hours.clientsInRun, { targetClients: 200, roundsPerMonth: 1 }, 5000n).monthlyCents);
+  });
 
   it("rodar de novo não faz nada: sem propostas, contatos, e-mails, mensagens nem rodadas a mais", async () => {
     const before = await snapshot();
