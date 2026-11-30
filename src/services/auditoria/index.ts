@@ -60,8 +60,9 @@ export function actorKind(actor: string): ActorKind {
 
 const KIND_PREFIX: Record<ActorKind, string> = { humano: "usuario:%", agente: "agente:%", sistema: "sistema:%" };
 
-export async function listAudit(db: Db, filter: { kind?: ActorKind; action?: string; limit?: number } = {}) {
+export async function listAudit(db: Db, filter: { kind?: ActorKind; action?: string; result?: string; limit?: number } = {}) {
   const conditions: SQL[] = [];
+  if (filter.result) conditions.push(eq(auditLog.result, filter.result));
   if (filter.kind) conditions.push(like(auditLog.actor, KIND_PREFIX[filter.kind]));
   if (filter.action) conditions.push(eq(auditLog.action, filter.action));
   return db
