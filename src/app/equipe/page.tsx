@@ -1,5 +1,4 @@
-import { CloudDownload, FileSearch, Inbox, Mail, Radar, Receipt, Scale, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
-import { KimMonogram } from "@/components/kim/kim-identity";
+import { MemberCard } from "@/components/equipe/member-card";
 import { PageHeader } from "@/components/under-construction";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -7,23 +6,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getDb } from "@/db/client";
 import { currentUser } from "@/lib/demo-session";
 import { DEMO_USERS } from "@/seed/demo-data";
-import { AGENTS } from "@/services/equipe/agents";
+import { AGENTS, DEMO_PEOPLE } from "@/services/equipe/agents";
 import { returnedHours } from "@/services/equipe/hours";
 import { ROUND_AGENTS } from "@/services/equipe/run";
 import { PremissasTable, type PremiseRow } from "./premissas";
 
 export const dynamic = "force-dynamic";
-
-const ICONS: Record<string, LucideIcon> = {
-  captura: Inbox,
-  apuracao: CloudDownload,
-  conciliador: Scale,
-  conferente: ShieldCheck,
-  analista: FileSearch,
-  tesouraria: Receipt,
-  vigia: Radar,
-  mensageiro: Mail,
-};
 
 const NEXT_HIRES = ["Equipe IBS", "Faturamento", "Cobrança", "Conciliação bancária", "Rentabilidade da carteira", "Obrigações acessórias"];
 const PROJECTION_UNITS: Record<string, string> = { rodadas_por_mes: "por mês", clientes_projecao: "clientes", horas_pessoa_mes: "horas" };
@@ -56,33 +44,25 @@ export default async function EquipePage() {
           Organograma
         </h2>
         <ol className="flex flex-col items-center gap-0" aria-label="Da decisão ao trabalho">
-          <li className="kyb-entrada w-full max-w-sm rounded-kyb border-2 border-kyb-azul bg-kyb-branco p-4 text-center" style={{ "--kyb-ordem": 0 } as React.CSSProperties}>
-            <UserRound aria-hidden className="mx-auto mb-1 size-6 text-kyb-azul" />
-            <p className="font-semibold">Contador (pessoa) — decide</p>
-            <p className="text-secundario text-muted-foreground">Aprova ou recusa. Nenhuma guia sai sem ele.</p>
+          <li className="kyb-entrada flex w-full max-w-2xl flex-col gap-3 rounded-kyb border-2 border-kyb-azul bg-kyb-branco p-4" style={{ "--kyb-ordem": 0 } as React.CSSProperties} data-organograma="pessoas">
+            <p className="text-center font-semibold">Quem decide é sempre uma pessoa</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <MemberCard {...DEMO_PEOPLE.contador} kind="pessoa" />
+              <MemberCard {...DEMO_PEOPLE.analista} kind="pessoa" />
+            </div>
           </li>
           <li aria-hidden className="h-6 w-px bg-kyb-linha" />
-          <li className="kyb-entrada w-full max-w-sm rounded-kyb border border-kyb-linha bg-kyb-branco p-4 text-center" style={{ "--kyb-ordem": 1 } as React.CSSProperties}>
-            <span className="mb-1 flex justify-center">
-              <KimMonogram size="sm" />
-            </span>
-            <p className="font-semibold">{kim.name}</p>
-            <p className="text-secundario text-muted-foreground">{kim.role}. Fala, mas não decide.</p>
+          <li className="kyb-entrada w-full max-w-sm rounded-kyb border border-kyb-linha bg-kyb-branco p-4" style={{ "--kyb-ordem": 1 } as React.CSSProperties}>
+            <MemberCard person={kim.person} title={kim.title} does={kim.does} kind="agente" />
           </li>
           <li aria-hidden className="h-6 w-px bg-kyb-linha" />
           <li className="w-full">
             <ul className="grid gap-3 border-t border-kyb-linha pt-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Equipe CBS">
               {team.map((a, i) => {
-                const Icon = ICONS[a.key] ?? Inbox;
                 return (
-                  <li key={a.key} className="kyb-entrada flex flex-col gap-1 rounded-kyb border border-kyb-linha bg-kyb-branco p-3" style={{ "--kyb-ordem": i + 2 } as React.CSSProperties}>
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 font-semibold">
-                        <Icon aria-hidden className="size-4" /> {a.name}
-                      </span>
-                      <StatusBadge tone="conciliado">Contratada</StatusBadge>
-                    </span>
-                    <span className="text-secundario text-muted-foreground">{a.role}</span>
+                  <li key={a.key} className="kyb-entrada flex flex-col gap-2 rounded-kyb border border-kyb-linha bg-kyb-branco p-3" style={{ "--kyb-ordem": i + 2 } as React.CSSProperties} data-agent={a.key}>
+                    <MemberCard person={a.person} title={a.title} does={a.does} kind="agente" />
+                    <StatusBadge tone="conciliado" className="self-start">Contratada</StatusBadge>
                   </li>
                 );
               })}

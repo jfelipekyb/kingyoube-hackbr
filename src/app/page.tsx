@@ -14,12 +14,12 @@ export default async function SalaDaEquipePage() {
   const last = await latestRun(db);
   const initial = last ? await runSnapshot(db, last.id) : null;
   const ready = !!(await hasFinishedRun(db));
-  const agents = ROUND_AGENTS.map((k) => AGENTS.find((a) => a.key === k)!).map((a) => ({ key: a.key, name: a.name, role: a.role }));
+  const agents = ROUND_AGENTS.map((k) => AGENTS.find((a) => a.key === k)!).map((a) => ({ key: a.key, person: a.person, title: a.title, does: a.does }));
   return (
     <>
       <PageHeader
         title="Sala da Equipe"
-        description="Cada agente faz a sua parte da conferência da carteira e mostra o que entregou. O Conferente refaz tudo do zero; no fim, o que precisa da sua decisão."
+        description="Cada agente faz a sua parte da conferência da carteira e mostra o que entregou. A Vera, revisora, refaz tudo do zero; no fim, o que precisa da sua decisão."
       />
       <SalaDaEquipe agents={agents} initial={initial} ready={ready} simulado={isSimulado()} />
     </>

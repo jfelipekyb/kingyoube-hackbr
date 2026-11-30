@@ -16,6 +16,7 @@ import { formatDateBR } from "@/lib/dates";
 import { currentCompanyId, currentUser } from "@/lib/demo-session";
 import { DEMO_USERS } from "@/seed/demo-data";
 import { listCompanies } from "@/services/carteira";
+import { personLabel } from "@/services/equipe/agents";
 
 const georama = Georama({
   subsets: ["latin"],
@@ -55,14 +56,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <Link href="/" className="rounded-kyb-botao focus-visible:outline-2 focus-visible:outline-kyb-azul-2 lg:hidden" data-tour="logo">
                   <Logo variant="positivo" className="h-7" />
                 </Link>
-                <HeaderContext summary={`${OFFICE_NAME} · ${user.name}`}>
+                <HeaderContext summary={`${OFFICE_NAME} · ${personLabel(user.role) ?? user.name}`}>
                   <div className="text-sm font-semibold">{OFFICE_NAME}</div>
                   <CompanySelector companies={companies} value={companyId} />
                   {demoRoleSwitchEnabled() ? (
                     <RoleSelector value={user.role} users={DEMO_USERS.map((u) => ({ role: u.role, name: u.name }))} />
                   ) : (
                     <span className="text-sm text-muted-foreground">
-                      {user.name} ({user.role})
+                      {personLabel(user.role) ?? user.name} · pessoa
                     </span>
                   )}
                   {mode === "SIMULADO" ? (
