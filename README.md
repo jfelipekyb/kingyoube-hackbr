@@ -88,11 +88,11 @@ Na demonstração, a Padaria Boa Massa aparece no topo da Carteira. O Moinho Est
 
 ## Construído com Devin
 
-Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md):
+Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md) e do `npm run verify` rodado na S14:
 
-- **10 sessões** do Devin entre 25 e 27 de novembro de 2026 (S1 a S8, com a S4 em duas sessões), uma por PR.
-- **9 PRs** de sessão: [S1](https://github.com/jfelipekyb/kingyoube-hackbr/pull/1), [S2](https://github.com/jfelipekyb/kingyoube-hackbr/pull/2), [S-Design](https://github.com/jfelipekyb/kingyoube-hackbr/pull/4), [S3](https://github.com/jfelipekyb/kingyoube-hackbr/pull/5), [S4](https://github.com/jfelipekyb/kingyoube-hackbr/pull/6), [S5](https://github.com/jfelipekyb/kingyoube-hackbr/pull/7), [S6](https://github.com/jfelipekyb/kingyoube-hackbr/pull/8), [S7](https://github.com/jfelipekyb/kingyoube-hackbr/pull/9) e a S8.
-- **302 testes** em 46 arquivos no `npm run verify` (de 62 na S1).
+- **13 sessões** já mescladas entre 25 e 30 de novembro de 2026 (S1 a S8, com a S4 em duas sessões e a S7 com sessão de ajustes, além da S-Design, S10 e S11); **S13 e S14** são as sessões finais deste envio.
+- **12 PRs de sessão mesclados:** [S1](https://github.com/jfelipekyb/kingyoube-hackbr/pull/1), [S2](https://github.com/jfelipekyb/kingyoube-hackbr/pull/2), [S-Design](https://github.com/jfelipekyb/kingyoube-hackbr/pull/4), [S3](https://github.com/jfelipekyb/kingyoube-hackbr/pull/5), [S4](https://github.com/jfelipekyb/kingyoube-hackbr/pull/6), [S5](https://github.com/jfelipekyb/kingyoube-hackbr/pull/7), [S6](https://github.com/jfelipekyb/kingyoube-hackbr/pull/8), [S7](https://github.com/jfelipekyb/kingyoube-hackbr/pull/9), [S7 ajustes](https://github.com/jfelipekyb/kingyoube-hackbr/pull/10), [S8](https://github.com/jfelipekyb/kingyoube-hackbr/pull/11), [S10](https://github.com/jfelipekyb/kingyoube-hackbr/pull/12) e [S11](https://github.com/jfelipekyb/kingyoube-hackbr/pull/13).
+- **339 testes** em 51 arquivos no `npm run verify` (de 62 testes em 12 arquivos na S1).
 - Cada PR passou pelo Devin Review; os achados corrigidos estão no registro.
 
 ## Evidências de qualidade
