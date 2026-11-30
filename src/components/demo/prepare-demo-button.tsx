@@ -24,6 +24,18 @@ export function PrepareDemoButton({ label, href, ready = false, variant = "defau
     router.refresh();
   };
 
+  const followRunningRound = async () => {
+    for (let i = 0; i < 300; i++) {
+      const r = await fetch("/api/demo/preparar", { cache: "no-store" }).catch(() => null);
+      const p = r?.ok ? await r.json() : null;
+      if (p?.status === "concluida") return true;
+      if (p?.status !== "rodando") return false;
+      setProgress(p);
+      await new Promise((ok) => setTimeout(ok, 1_000));
+    }
+    return false;
+  };
+
   const run = async () => {
     if (ready) return go();
     setBusy(true);
@@ -36,6 +48,11 @@ export function PrepareDemoButton({ label, href, ready = false, variant = "defau
     try {
       const res = await fetch("/api/demo/preparar", { method: "POST" });
       const json = await res.json().catch(() => ({}));
+      // Outra aba ou pessoa já está preparando: acompanha a mesma rodada até ela terminar.
+      if (res.status === 429 && (await followRunningRound())) {
+        clearInterval(poll.current);
+        return go();
+      }
       if (!res.ok) throw new Error(typeof json.erro === "string" ? json.erro : "Não foi possível preparar os resultados agora. Tente de novo.");
       clearInterval(poll.current);
       setProgress((p) => ({ feitos: p?.total ?? 9, total: p?.total ?? 9, atual: null }));
