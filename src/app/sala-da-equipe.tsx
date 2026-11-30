@@ -48,7 +48,7 @@ async function call<T>(path: string, method: "GET" | "POST"): Promise<T> {
   return json as T;
 }
 
-export function SalaDaEquipe({ agents, initial, ready }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean }) {
+export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean; simulado: boolean }) {
   const [snap, setSnap] = useState<RunSnapshot | null>(initial);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +125,11 @@ export function SalaDaEquipe({ agents, initial, ready }: { agents: AgentCard[]; 
         <div className="flex flex-col gap-2 rounded-kyb border border-kyb-linha p-4">
           <p className="font-semibold">Ver resultados prontos</p>
           <p className="text-secundario text-muted-foreground">{ready ? "A equipe já rodou. Veja a Carteira com o que precisa de decisão." : "A equipe roda sozinha e você vai direto para a Carteira com os números."}</p>
-          <PrepareDemoButton label="Ver resultados prontos" href="/carteira" ready={ready || finished} />
+          {simulado || ready || finished ? (
+            <PrepareDemoButton label="Ver resultados prontos" href="/carteira" ready={ready || finished} />
+          ) : (
+            <p className="text-secundario text-kyb-mudo">Fora da demonstração, os resultados aparecem depois da primeira rodada ao vivo.</p>
+          )}
         </div>
       </div>
     </section>
