@@ -5,7 +5,7 @@ export type TourStep = { target: string; text: string; page?: string; fallback?:
 
 export const TOUR_STEPS: readonly TourStep[] = [
   { target: "logo", text: "Esta é a Equipe CBS da KingYouBe: agentes que fazem o trabalho repetitivo do escritório. Você só decide." },
-  { target: "rodar-equipe", page: "/", text: "Clique aqui e veja a equipe trabalhar: o Daniel reúne as notas, a Rita busca a apuração na Receita, o Bruno concilia e a Vera confere." },
+  { target: "rodar-equipe", page: "/", text: "Clique aqui e veja a equipe trabalhar: o Jorge reúne as notas, a Clara busca a apuração na Receita, a Irene concilia e a Vera confere." },
   { target: "conferente", page: "/", text: "A Vera, revisora, refaz tudo do zero. Nenhum agente aprova o próprio trabalho." },
   { target: "kim", page: "/kim", fallback: ["kim-tela"], text: "Pergunte à Kim o que precisa de decisão hoje. Ela responde por voz, com os números da base." },
   { target: "carteira", page: "/carteira", text: "Os clientes aparecem em ordem de dinheiro em risco. Comece pelo primeiro." },

@@ -38,6 +38,7 @@ export default async function EquipePage() {
   return (
     <>
       <PageHeader title="Equipe" description="Quem decide, quem coordena e quem faz. Nenhum agente aprova nada: a decisão é sempre do contador." />
+      <p className="mb-6 font-semibold text-kyb-azul" data-testid="equipe-nomes">Na Equipe CBS, cada nome diz o que a pessoa faz.</p>
 
       <section aria-labelledby="organograma" className="mb-8">
         <h2 id="organograma" className="mb-4 text-lg font-semibold">
@@ -54,6 +55,7 @@ export default async function EquipePage() {
           <li aria-hidden className="h-6 w-px bg-kyb-linha" />
           <li className="kyb-entrada w-full max-w-sm rounded-kyb border border-kyb-linha bg-kyb-branco p-4" style={{ "--kyb-ordem": 1 } as React.CSSProperties}>
             <MemberCard person={kim.person} title={kim.title} does={kim.does} kind="agente" />
+            <p className="mt-2 text-rotulo text-muted-foreground" data-significado>{kim.meaning}</p>
           </li>
           <li aria-hidden className="h-6 w-px bg-kyb-linha" />
           <li className="w-full">
@@ -62,6 +64,7 @@ export default async function EquipePage() {
                 return (
                   <li key={a.key} className="kyb-entrada flex flex-col gap-2 rounded-kyb border border-kyb-linha bg-kyb-branco p-3" style={{ "--kyb-ordem": i + 2 } as React.CSSProperties} data-agent={a.key}>
                     <MemberCard person={a.person} title={a.title} does={a.does} kind="agente" />
+                    <p className="text-rotulo text-muted-foreground" data-significado>{a.meaning}</p>
                     <StatusBadge tone="conciliado" className="self-start">Contratada</StatusBadge>
                   </li>
                 );

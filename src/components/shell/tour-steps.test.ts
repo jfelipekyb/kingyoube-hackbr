@@ -11,7 +11,7 @@ describe("tour guiado (docs/10, seção 5)", () => {
     const sala = readFileSync("src/app/sala-da-equipe.tsx", "utf8");
     expect(sala).toContain('data-tour="rodar-equipe"');
     expect(sala).toContain('data-tour={isConferente ? "conferente" : undefined}');
-    expect(TOUR_STEPS[1].text).toBe("Clique aqui e veja a equipe trabalhar: o Daniel reúne as notas, a Rita busca a apuração na Receita, o Bruno concilia e a Vera confere.");
+    expect(TOUR_STEPS[1].text).toBe("Clique aqui e veja a equipe trabalhar: o Jorge reúne as notas, a Clara busca a apuração na Receita, a Irene concilia e a Vera confere.");
     expect(TOUR_STEPS[2].text).toBe("A Vera, revisora, refaz tudo do zero. Nenhum agente aprova o próprio trabalho.");
   });
 
