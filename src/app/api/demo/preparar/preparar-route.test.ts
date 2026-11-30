@@ -8,8 +8,7 @@ import { createTestDb } from "@/test/db";
 let db: Db;
 let close: () => Promise<void>;
 vi.mock("@/db/client", () => ({ getDb: () => db }));
-const { POST: post } = await import("./route");
-const POST = (ip = "192.0.2.10") => post(new Request("http://localhost/api/demo/preparar", { method: "POST", headers: { "x-forwarded-for": ip } }));
+const { POST } = await import("./route");
 
 beforeAll(async () => {
   ({ db, close } = await createTestDb());
@@ -36,14 +35,13 @@ describe("POST /api/demo/preparar", () => {
     expect((await db.select({ n: count() }).from(radProposals))[0].n).toBe(2);
   }, 120_000);
 
-  it("antes da rodada concluída, só uma preparação por minuto por IP e no total", async () => {
-    // O teste anterior acabou de preparar uma rodada pelo IP padrão: a janela de um minuto ainda vale.
+  it("antes da rodada concluída, só uma preparação por minuto no total", async () => {
+    // O teste anterior acabou de preparar uma rodada: a janela de um minuto ainda vale para qualquer visitante.
     vi.stubEnv("RECEITA_MODE", "SIMULADO");
     await seedDemo(db, { demoToday: "2026-11-20" });
-    expect((await POST()).status).toBe(429);
-    const other = await POST("198.51.100.7");
-    expect(other.status).toBe(429);
-    expect(other.headers.get("retry-after")).toMatch(/^\d+$/);
+    const limited = await POST();
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toMatch(/^\d+$/);
     expect((await db.select({ n: count() }).from(agentRuns))[0].n).toBe(0);
   }, 120_000);
 });
