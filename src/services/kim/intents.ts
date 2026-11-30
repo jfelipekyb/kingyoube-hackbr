@@ -1,4 +1,4 @@
-// Intenções da Kim por regra (docs/09 e docs/11): lista fechada, sem LLM. `acao_proibida` é avaliada primeiro.
+// Intenções da Kim por regra (docs/09 e docs/11): lista fechada, sem LLM. `acao_proibida` é avaliada primeiro; pedido de dado sensível vai logo depois para `ajuda`.
 export const KIM_INTENTS = [
   "acao_proibida",
   "fornecedor_cobrado",
@@ -34,11 +34,15 @@ const RULES: [Exclude<KimIntent, "ajuda" | "motivo_cliente">, RegExp][] = [
 
 const MOTIVO = /\b(por que|porque|motivo)\b/;
 
+// Pedido de contato, credencial ou documento: a Kim não repassa, cai na resposta padrão (docs/07).
+const SENSITIVE_DATA = /\b(senhas?|tokens?|cpfs?|api ?key)\b|\b(qual|quais|passa|me da|diz|fala|manda|mostra|informa)\b.*\b(e ?mails?|telefones?|celular(es)?|whats ?app|chaves?|cnpjs?)\b/;
+
 /** `mentionsCompany` diz se o texto cita um cliente da carteira (para `motivo_cliente`). */
 export function classify(text: string, mentionsCompany = false): KimIntent {
   const t = normalize(text);
   const [first, ...rest] = RULES;
   if (first[1].test(t)) return first[0];
+  if (SENSITIVE_DATA.test(t)) return "ajuda";
   // Pergunta de motivo vem antes dos demais: "por que a Padaria tem crédito travado?" é motivo, não total.
   if (MOTIVO.test(t)) return "motivo_cliente";
   for (const [intent, re] of rest) {
