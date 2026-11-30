@@ -29,7 +29,7 @@ export function RestartButton({ compact = false }: { compact?: boolean }) {
         <Button onClick={restart} disabled={pending} size={compact ? "sm" : "default"}>
           {pending ? "Reiniciando e rodando a equipe…" : "Reiniciar demonstração"}
         </Button>
-        <p className={compact ? "text-rotulo" : "text-secundario text-muted-foreground"} data-testid="aviso-compartilhada">
+        <p className={compact ? "text-xs leading-snug" : "text-secundario text-muted-foreground"} data-testid="aviso-compartilhada">
           {SHARED_DEMO_NOTICE}
         </p>
       </div>
