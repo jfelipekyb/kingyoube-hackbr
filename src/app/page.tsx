@@ -1,8 +1,10 @@
 import { PageHeader } from "@/components/under-construction";
 import { getDb } from "@/db/client";
+import { isSimulado } from "@/lib/config";
 import { AGENTS } from "@/services/equipe/agents";
 import { latestRun, ROUND_AGENTS } from "@/services/equipe/run";
 import { runSnapshot } from "@/services/equipe/snapshot";
+import { hasFinishedRun } from "@/services/demo/prepare";
 import { SalaDaEquipe } from "./sala-da-equipe";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +13,7 @@ export default async function SalaDaEquipePage() {
   const db = getDb();
   const last = await latestRun(db);
   const initial = last ? await runSnapshot(db, last.id) : null;
+  const ready = !!(await hasFinishedRun(db));
   const agents = ROUND_AGENTS.map((k) => AGENTS.find((a) => a.key === k)!).map((a) => ({ key: a.key, name: a.name, role: a.role }));
   return (
     <>
@@ -18,7 +21,7 @@ export default async function SalaDaEquipePage() {
         title="Sala da Equipe"
         description="Cada agente faz a sua parte da conferência da carteira e mostra o que entregou. O Conferente refaz tudo do zero; no fim, o que precisa da sua decisão."
       />
-      <SalaDaEquipe agents={agents} initial={initial} />
+      <SalaDaEquipe agents={agents} initial={initial} ready={ready} simulado={isSimulado()} />
     </>
   );
 }

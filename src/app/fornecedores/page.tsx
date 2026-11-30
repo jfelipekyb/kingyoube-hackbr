@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LightFilter, SupplierTable } from "@/components/semaforos/tables";
 import { PageHeader } from "@/components/under-construction";
 import { Card } from "@/components/ui/card";
+import { RunTeamEmpty } from "@/components/demo/run-team-empty";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getDb } from "@/db/client";
 import { resolveCompany } from "@/lib/company-param";
@@ -44,6 +45,7 @@ export default async function FornecedoresPage({ searchParams }: { searchParams:
           Ver semáforo de clientes (vendas)
         </Link>
       </form>
+      {!company.reconciled ? <RunTeamEmpty className="mb-4" message="A equipe ainda não rodou: o semáforo espera a conferência com a Receita." /> : null}
       <LightFilter counts={countByLight(rows)} active={color} hrefFor={(c) => href(company.id, c)} />
       <Card className="py-0" data-tour="semaforo-fornecedores">
         <SupplierTable rows={color ? rows.filter((r) => r.light === color) : rows} contacts={contacts} />

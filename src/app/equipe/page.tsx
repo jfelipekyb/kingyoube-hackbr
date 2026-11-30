@@ -1,4 +1,5 @@
-import { CloudDownload, FileSearch, Inbox, Mail, MessageCircle, Radar, Receipt, Scale, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { CloudDownload, FileSearch, Inbox, Mail, Radar, Receipt, Scale, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { KimMonogram } from "@/components/kim/kim-identity";
 import { PageHeader } from "@/components/under-construction";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -62,7 +63,9 @@ export default async function EquipePage() {
           </li>
           <li aria-hidden className="h-6 w-px bg-kyb-linha" />
           <li className="kyb-entrada w-full max-w-sm rounded-kyb border border-kyb-linha bg-kyb-branco p-4 text-center" style={{ "--kyb-ordem": 1 } as React.CSSProperties}>
-            <MessageCircle aria-hidden className="mx-auto mb-1 size-6 text-kyb-azul" />
+            <span className="mb-1 flex justify-center">
+              <KimMonogram size="sm" />
+            </span>
             <p className="font-semibold">{kim.name}</p>
             <p className="text-secundario text-muted-foreground">{kim.role}. Fala, mas não decide.</p>
           </li>

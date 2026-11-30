@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { RunTeamEmpty } from "@/components/demo/run-team-empty";
 import { ReconcileButton } from "@/components/conciliacao/reconcile-button";
 import { PageHeader } from "@/components/under-construction";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountUp } from "@/components/ui/count-up";
 import { LightDots } from "@/components/ui/light-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -58,11 +59,7 @@ export default async function CarteiraPage() {
         </Card>
       </div>
       {!reconciled ? (
-        <Card size="sm" className="mb-4">
-          <CardContent className="text-sm text-kyb-mudo">
-            Ainda sem conciliação: sincronize com a Receita em <Link className="underline" href="/sincronizacao">Sincronização</Link> e depois clique em “Conciliar carteira”.
-          </CardContent>
-        </Card>
+        <RunTeamEmpty className="mb-4" message="A equipe ainda não rodou: os valores estão zerados porque a carteira ainda não foi conferida com a Receita." />
       ) : null}
       <Card className="py-0" data-tour="carteira">
         <Table>

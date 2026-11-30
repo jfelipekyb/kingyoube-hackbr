@@ -2,7 +2,7 @@
 
 import { Mic, Send, Square, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { KimAvatar, type KimState } from "@/components/kim/kim-avatar";
+import { KimIdentity, type KimState } from "@/components/kim/kim-identity";
 import { KimCaption } from "@/components/kim/kim-caption";
 import { useKimSpeech } from "@/components/kim/use-kim-speech";
 import { Button } from "@/components/ui/button";
@@ -15,18 +15,6 @@ async function post(url: string, body: BodyInit, json = true) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.erro ?? "A Kim não conseguiu responder agora.");
   return data;
-}
-
-/** Onda sonora: barras que acompanham a abertura da boca enquanto a Kim fala. */
-function Wave({ level, active }: { level: number; active: boolean }) {
-  const bars = [0.5, 0.8, 1, 0.8, 0.5];
-  return (
-    <div aria-hidden="true" className="flex h-8 items-center gap-1">
-      {bars.map((k, i) => (
-        <span key={i} className="w-1.5 rounded-full bg-[var(--kyb-verde)]" style={{ height: `${active ? 6 + level * k * 26 : 4}px` }} />
-      ))}
-    </div>
-  );
 }
 
 export function KimScreen({ voiceOn, initialQuestion }: { voiceOn: boolean; initialQuestion?: string }) {
@@ -134,8 +122,7 @@ export function KimScreen({ voiceOn, initialQuestion }: { voiceOn: boolean; init
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
       <section data-tour="kim-tela" className="flex flex-col items-center gap-4 rounded-[var(--kyb-raio)] border border-[var(--kyb-linha)] bg-[var(--kyb-branco)] p-6">
-        <KimAvatar state={state} mouth={speech.mouth} blink={speech.blink} />
-        <Wave level={speech.mouth} active={state === "falando"} />
+        <KimIdentity state={state} level={speech.mouth} />
         <p className="text-sm text-[var(--kyb-mudo)]" aria-live="polite">
           {state === "ouvindo" ? "Ouvindo… toque de novo para enviar." : state === "pensando" ? "Pensando…" : state === "falando" ? "Falando…" : "Pronta para ouvir."}
         </p>

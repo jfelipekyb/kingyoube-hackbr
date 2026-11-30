@@ -14,7 +14,7 @@ type ScriptStep = { title: string; what: string; href: string; cta: string };
 function scriptSteps(padariaId: string | null): ScriptStep[] {
   const cliente = padariaId ? `?cliente=${padariaId}` : "";
   return [
-    { title: "Sala da Equipe", what: "Apresente os agentes: cada um faz uma parte do trabalho, e o Conferente refaz tudo do zero.", href: "/", cta: "Abrir a Sala da Equipe" },
+    { title: "Sala da Equipe", what: "Apresente os agentes: cada um faz uma parte do trabalho, e o Conferente refaz tudo do zero. No topo há dois caminhos: “Ver a equipe trabalhar” (rodada ao vivo) e “Ver resultados prontos” (a equipe roda sozinha e você vai direto para a Carteira).", href: "/", cta: "Abrir a Sala da Equipe" },
     { title: "Rodar a equipe", what: "Clique em “Rodar a equipe” e acompanhe Captura, Apuração, Conciliador, Conferente, Analista, Tesouraria, Vigia e Mensageiro.", href: "/", cta: "Rodar a equipe" },
     { title: "Carteira", what: "A Padaria Boa Massa aparece no topo: é o cliente com mais dinheiro em risco. Abra o detalhe da nota 1.284 do Moinho.", href: "/carteira", cta: "Abrir a Carteira" },
     { title: "Semáforo de fornecedores", what: "Equipamentos Forno Forte está vermelho (não recolheu e recusou) e Moinho Estrela está amarelo (não recolheu e ainda não recusou).", href: `/fornecedores${cliente}`, cta: "Abrir Fornecedores" },
