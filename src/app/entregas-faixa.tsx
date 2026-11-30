@@ -34,7 +34,7 @@ export function EntregasFaixa({ delivery, simulado, terms }: { delivery: TeamDel
             Soma da carteira inteira; cada item tem explicação.
           </Item>
           <Item label={terms?.travado ?? "Crédito travado"} value={formatBRL(delivery.lockedCents)} testId="faixa-travado" href="/rad" cta="Ver no RAD">
-            Volta quando o fornecedor recolher ou com o RAD aprovado.
+            Volta quando o fornecedor recolher ou quando a Receita confirmar o pagamento do RAD.
           </Item>
           <Item label="Decisões que esperam o contador" value={delivery.decisions} testId="faixa-decisoes" href="/rad" cta="Ir para a fila do contador">
             Só o Carlos, contador, aprova ou recusa.
