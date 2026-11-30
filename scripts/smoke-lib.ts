@@ -23,3 +23,11 @@ export function findProposalId(html: string, needles: string[]): string | null {
   }
   return null;
 }
+
+/** Corpo do reinício: no início a base volta sem rodada (o smoke roda a equipe do zero); no fim, já preparada para quem abrir a demo. */
+export const RESTART_BODY = { inicio: { preparado: false }, fim: { preparado: true } } as const;
+
+/** A resposta de `/api/demo/reiniciar` confirma o que foi pedido: `preparado: true` só quando se pediu a demo pronta. */
+export function restartMatches(json: Record<string, unknown>, phase: keyof typeof RESTART_BODY): boolean {
+  return RESTART_BODY[phase].preparado ? json.preparado === true : json.preparado === undefined;
+}
