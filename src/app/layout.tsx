@@ -16,7 +16,9 @@ import { formatDateBR } from "@/lib/dates";
 import { currentCompanyId, currentUser } from "@/lib/demo-session";
 import { DEMO_USERS } from "@/seed/demo-data";
 import { listCompanies } from "@/services/carteira";
+import { isSimulado } from "@/lib/config";
 import { personLabel } from "@/services/equipe/agents";
+import { RestartButton } from "./demo/restart-button";
 
 const georama = Georama({
   subsets: ["latin"],
@@ -95,7 +97,8 @@ function SidebarContent() {
         <span className="mt-2 block text-rotulo text-kyb-branco/75">Equipe CBS · Hack Brasil 2026</span>
       </Link>
       <Nav />
-      <div className="mt-auto px-3 text-secundario text-kyb-branco/75">
+      <div className="mt-auto flex flex-col gap-3 px-3 text-secundario text-kyb-branco/75">
+        {isSimulado() ? <RestartButton compact /> : null}
         <Link href="/demo" className="underline underline-offset-4 hover:text-kyb-branco">
           Roteiro e reinício da demonstração
         </Link>

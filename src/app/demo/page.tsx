@@ -63,7 +63,7 @@ export default async function DemoPage() {
             <CardHeader>
               <CardTitle>Reiniciar demonstração</CardTitle>
               <CardDescription>
-                Volta a base aos números de docs/06: zera solicitações à Receita, propostas, e-mails e rodadas. A auditoria é mantida. Limite de uma vez por minuto.
+                Volta a base aos números de docs/06: zera solicitações à Receita, propostas, e-mails e rodadas, e roda a equipe de novo. A auditoria é mantida. Limite de uma vez por minuto.
               </CardDescription>
             </CardHeader>
             <CardContent>
