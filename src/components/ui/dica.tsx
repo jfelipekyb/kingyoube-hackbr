@@ -37,7 +37,7 @@ export function Dica({ id, children }: { id: GlossaryKey; children?: React.React
         onBlur={hide}
         onMouseEnter={show}
         onMouseLeave={hide}
-        onClick={() => (open ? hide() : show())}
+        onClick={show}
         onKeyDown={(e) => {
           if (e.key === "Escape") hide();
         }}
