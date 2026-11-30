@@ -139,9 +139,12 @@ describe("Kim sem dado sensível (S11)", () => {
     expect(classify(q)).toBe("ajuda");
   });
 
-  it("perguntar sobre o status do e-mail de cobrança continua sendo fornecedor_cobrado", () => {
-    expect(classify("O e-mail da cobrança já foi entregue?")).toBe("fornecedor_cobrado");
-  });
+  it.each(["O e-mail da cobrança já foi entregue?", "Qual é o status do e-mail da cobrança?", "Qual e-mail de cobrança saiu?"])(
+    'perguntar sobre a entrega da cobrança continua sendo fornecedor_cobrado: "%s"',
+    (q) => {
+      expect(classify(q)).toBe("fornecedor_cobrado");
+    },
+  );
 
   it.each(SENSITIVE)('"%s" cai na resposta padrão, sem dado', async (q) => {
     expect(await answerQuestion(db, q)).toEqual({ intent: "ajuda", fala: HELP_ANSWER, legenda: HELP_ANSWER });
