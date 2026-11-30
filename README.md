@@ -92,6 +92,14 @@ Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md):
 - **302 testes** em 46 arquivos no `npm run verify` (de 62 na S1).
 - Cada PR passou pelo Devin Review; os achados corrigidos estão no registro.
 
+## Evidências de qualidade
+
+- **326 testes** em 49 arquivos, verdes no `npm run verify` e no CI a cada PR.
+- **Cobertura real** (V8, `npm run test:coverage`): 86,07% das instruções e 90% das linhas; relatório publicado como artefato `cobertura` no CI.
+- **Controles de segurança testados:** DARF só com aprovação humana, agente e voz nunca aprovam, quem envia não decide, aprovação simultânea, edição depois de aprovada, outra empresa, webhooks inválidos, limite da voz, auditoria só insere e Kim sem dado sensível.
+- **CI:** lint, typecheck, testes, cobertura, migrate + seed duas vezes com Postgres real, build e gitleaks.
+- Cada controle, com o arquivo e o nome do teste, o run do CI e o que não está provado: [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md).
+
 ## Como rodar
 
 Precisa de Node.js 22 e Docker.

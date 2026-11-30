@@ -201,12 +201,21 @@ export async function approveProposal(
     await recordAudit(db, { actor: input.actor, action: "rad.aprovar", entity: "rad_proposal", entityId: p.id, result: "negado", details: { codigo: "CIENTE_OBRIGATORIO" } });
     throw new RadError(409, "CIENTE_OBRIGATORIO", `Fornecedor recusou o RAD. Para aprovar, marque "${AWARE_OF_REFUSAL_TEXT}".`);
   }
-  const row = await transition(db, p.id, ["aguardando_aprovacao"], {
-    state: "aprovada",
-    approvedBy: input.actor,
-    decidedAt: input.now ?? new Date(),
-    awareOfRefusal: supplier.light === "vermelho",
-  });
+  let row: RadProposal;
+  try {
+    row = await transition(db, p.id, ["aguardando_aprovacao"], {
+      state: "aprovada",
+      approvedBy: input.actor,
+      decidedAt: input.now ?? new Date(),
+      awareOfRefusal: supplier.light === "vermelho",
+    });
+  } catch (e) {
+    // Outra decisão chegou primeiro (dois cliques ou duas abas): a tentativa perdedora também fica na auditoria.
+    if (e instanceof RadError) {
+      await recordAudit(db, { actor: input.actor, action: "rad.aprovar", entity: "rad_proposal", entityId: p.id, result: "negado", details: { codigo: e.code } });
+    }
+    throw e;
+  }
   await recordAudit(db, {
     actor: input.actor,
     action: "rad.aprovar",
@@ -220,11 +229,19 @@ export async function approveProposal(
 
 /** aguardando_aprovacao → recusada. */
 export async function rejectProposal(db: Db, input: { id: string; companyId: string | null; actor: string; reason: string; now?: Date }): Promise<RadProposal> {
-  const p = await decide(db, input, "recusar a proposta");
-  const reason = input.reason.trim();
-  if (!reason) throw new RadError(400, "MOTIVO", "Escreva o motivo da recusa.");
-  const row = await transition(db, p.id, ["aguardando_aprovacao"], { state: "recusada", approvedBy: input.actor, decidedAt: input.now ?? new Date(), rejectionReason: reason });
-  await recordAudit(db, { actor: input.actor, action: "rad.recusar", entity: "rad_proposal", entityId: p.id, result: "ok" });
+  let row: RadProposal;
+  try {
+    const p = await decide(db, input, "recusar a proposta");
+    const reason = input.reason.trim();
+    if (!reason) throw new RadError(400, "MOTIVO", "Escreva o motivo da recusa.");
+    row = await transition(db, p.id, ["aguardando_aprovacao"], { state: "recusada", approvedBy: input.actor, decidedAt: input.now ?? new Date(), rejectionReason: reason });
+  } catch (e) {
+    if (e instanceof RadError) {
+      await recordAudit(db, { actor: input.actor, action: "rad.recusar", entity: "rad_proposal", entityId: input.id, result: "negado", details: { codigo: e.code } });
+    }
+    throw e;
+  }
+  await recordAudit(db, { actor: input.actor, action: "rad.recusar", entity: "rad_proposal", entityId: row.id, result: "ok" });
   return row;
 }
 
