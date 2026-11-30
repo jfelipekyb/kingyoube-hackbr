@@ -6,6 +6,17 @@ Projeto da **KingYouBe** no **Hack Brasil 2026**.
 
 **Demonstração pública:** https://hackbrasil.kingyoube.com · roteiro guiado em [/demo](https://hackbrasil.kingyoube.com/demo)
 
+## Como avaliar em 3 minutos
+
+1. Abra a demo e clique em "Ver resultados prontos".
+2. Carteira: a Padaria Boa Massa no topo, com o dinheiro em risco.
+3. Pergunte à Kim "o que eu preciso decidir hoje?".
+4. RAD: a Takara prepara a guia, a Ana envia e o servidor não deixa ela aprovar; o Carlos, contador, testa "Gerar DARF antes da aprovação" (recusado), depois aprova e gera o DARF.
+5. Auditoria: use o filtro "Bloqueadas" para ver as tentativas recusadas pelo servidor.
+6. Equipe: horas devolvidas e o valor em R$ (projeção).
+
+A demonstração é compartilhada; se encontrar algo diferente, use Reiniciar demonstração.
+
 ![Tour da Equipe CBS: os 8 passos da primeira visita](docs/img/tour.gif)
 
 > Dados simulados — não é consulta real à Receita. A base é fictícia (12 clientes, 412 notas, empresas inventadas) e a Receita roda em modo `SIMULADO`, com respostas tiradas do contrato oficial. Toda tela mostra esse aviso.
@@ -20,18 +31,21 @@ A reforma tributária criou mais trabalho. A Receita Federal agora apura a CBS d
 
 A KingYouBe entrega uma equipe digital para o escritório. Este repositório é a primeira contratação: a Equipe CBS. Cada agente faz uma parte, registra o que fez e entrega para o próximo. Nenhum aprova o próprio trabalho.
 
-| Quem | O que faz | Regra ou IA? |
-|---|---|---|
-| **Contador** | **Decide. Nenhuma guia sai sem a aprovação dele.** | Pessoa |
-| Kim, a gestora | Responde por texto ou voz o que precisa de decisão hoje | Intenção e números por regra; voz sintética (ElevenLabs) |
-| Captura | Recebe as notas da carteira | Regra |
-| Apuração | Busca na Receita débitos, créditos, pagamentos e recolhimentos | Regra (contrato oficial) |
-| Conciliador | Casa nota com Receita e classifica cada diferença (R01–R06) | Regra |
-| Conferente | Refaz a conciliação do zero, com código próprio, e aponta o que não bate | Regra |
-| Analista | Explica cada diferença em português simples | Texto por regra; LLM opcional só reescreve, sem mudar número |
-| Tesouraria | Prepara a proposta de DARF RAD para o contador | Regra |
-| Vigia | Lê a documentação oficial da Receita e acha o contato do fornecedor | Firecrawl em lista fechada de páginas |
-| Mensageiro | Cobra o fornecedor e manda o DARF ao financeiro | Resend; WhatsApp simulado |
+Cada agente digital tem nome, cargo e uma tarefa, como numa equipe de escritório, e cada nome diz o que ele faz. Quem decide é sempre uma pessoa.
+
+| Quem | Significado do nome | Cargo e função | O que faz | Regra ou IA? |
+|---|---|---|---|---|
+| **Carlos** | — | Contador (usuário da demo) | **Decide. Nenhuma guia sai sem a aprovação dele.** | Pessoa |
+| **Ana** | — | Analista do escritório (usuária da demo) | Acompanha a equipe, revisa divergências e envia propostas de RAD | Pessoa |
+| **Kim** | 金, ouro (coreano) | Gestora da equipe | Responde por texto ou voz o que precisa de decisão hoje | Intenção e números por regra; voz sintética (ElevenLabs) |
+| **Hiro** | 広, amplo: reúne as notas de toda a carteira | Assistente fiscal (Captura) | Recebe as notas da carteira | Regra |
+| **Akira** | 明, claro: apurar é deixar claro | Analista de apuração (Apuração) | Busca na Receita débitos, créditos, pagamentos e recolhimentos | Regra (contrato oficial) |
+| **Yui** | 結, laço, unir: liga cada nota ao que a Receita apurou | Analista de conciliação (Conciliador) | Casa nota com Receita e classifica cada diferença (R01–R06) | Regra |
+| **Shin** | 真, verdade | Revisor (Conferente independente) | Refaz a conciliação do zero, com código próprio, e aponta o que não bate | Regra |
+| **Chie** | 知恵, sabedoria | Analista de divergências (Analista) | Explica cada diferença em português simples | Texto por regra; LLM opcional só reescreve, sem mudar número |
+| **Takara** | 宝, tesouro | Analista de tesouraria (Tesouraria) | Prepara a proposta de DARF RAD para o contador | Regra |
+| **Mamoru** | 守, proteger, guardar | Analista de normas (Vigia) | Lê a documentação oficial da Receita e acha o contato do fornecedor | Firecrawl em lista fechada de páginas |
+| **Nobu** | 信, confiança; o ideograma de "comunicação" | Assistente de relacionamento (Mensageiro) | Cobra o fornecedor e manda o DARF ao financeiro | Resend; WhatsApp simulado |
 
 **A regra fiscal calcula, a IA explica e fala, e o contador decide.** Valor, status e estado de proposta saem só de código determinístico e testado. A IA, quando existe, redige texto a partir de fatos já calculados ou dá voz ao que a base já respondeu.
 
@@ -80,22 +94,22 @@ Na demonstração, a Padaria Boa Massa aparece no topo da Carteira. O Moinho Est
 | **Firecrawl** | O Vigia lê as 9 páginas oficiais da documentação da Receita (markdown com `changeTracking`, diff e alerta de versão) e o site do fornecedor para achar o contato financeiro, com lista fechada de URLs e nunca dado de pessoa | [`src/services/vigia/scrape.ts`](src/services/vigia/scrape.ts), [`src/services/vigia/radar.ts`](src/services/vigia/radar.ts), [`src/services/fornecedor/`](src/services/fornecedor) |
 | **Resend** | O Mensageiro cobra o fornecedor e envia o DARF ao financeiro, com `Idempotency-Key`; o webhook (Svix) atualiza o status | [`src/services/notificacao/index.ts`](src/services/notificacao/index.ts), [`src/app/api/resend/webhook/route.ts`](src/app/api/resend/webhook/route.ts) |
 | **Devin** | Construiu o projeto sessão a sessão, um PR por sessão, guiado pelo [`AGENTS.md`](AGENTS.md) e pela skill [`verificar-entrega`](.agents/skills/verificar-entrega/SKILL.md) | [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md) |
-| **ElevenLabs** | Voz e escuta da Kim (`eleven_multilingual_v2` com tempos por caractere para a boca do avatar, `scribe_v3` em português), só no servidor e com cache do áudio; narração opcional do tour | [`src/services/kim/voz.ts`](src/services/kim/voz.ts), [`src/app/api/kim/falar/route.ts`](src/app/api/kim/falar/route.ts), [`src/app/api/tour/falar/route.ts`](src/app/api/tour/falar/route.ts) |
+| **ElevenLabs** | Voz e escuta da Kim (`eleven_multilingual_v2` com tempos por caractere que movem a onda de voz e a legenda palavra a palavra, `scribe_v3` em português), só no servidor e com cache do áudio; narração opcional do tour | [`src/services/kim/voz.ts`](src/services/kim/voz.ts), [`src/app/api/kim/falar/route.ts`](src/app/api/kim/falar/route.ts), [`src/app/api/tour/falar/route.ts`](src/app/api/tour/falar/route.ts) |
 | **Nvoip (simulada)** | WhatsApp ao financeiro e ao fornecedor e resumo do dia ao contador, em modo `SIMULADO`, com prévia na tela | [`src/services/notificacao/index.ts`](src/services/notificacao/index.ts), [`src/services/kim/resumo.ts`](src/services/kim/resumo.ts) |
 
 ## Construído com Devin
 
-Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md):
+Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md) e do `npm run verify` rodado na S14:
 
-- **10 sessões** do Devin entre 25 e 27 de novembro de 2026 (S1 a S8, com a S4 em duas sessões), uma por PR.
-- **9 PRs** de sessão: [S1](https://github.com/jfelipekyb/kingyoube-hackbr/pull/1), [S2](https://github.com/jfelipekyb/kingyoube-hackbr/pull/2), [S-Design](https://github.com/jfelipekyb/kingyoube-hackbr/pull/4), [S3](https://github.com/jfelipekyb/kingyoube-hackbr/pull/5), [S4](https://github.com/jfelipekyb/kingyoube-hackbr/pull/6), [S5](https://github.com/jfelipekyb/kingyoube-hackbr/pull/7), [S6](https://github.com/jfelipekyb/kingyoube-hackbr/pull/8), [S7](https://github.com/jfelipekyb/kingyoube-hackbr/pull/9) e a S8.
-- **302 testes** em 46 arquivos no `npm run verify` (de 62 na S1).
+- **14 sessões** já mescladas entre 25 e 30 de novembro de 2026 (S1 a S8, com a S4 em duas sessões e a S7 com sessão de ajustes, além da S-Design, S10, S11 e S13); **S13 e S14** são as sessões finais deste envio.
+- **13 PRs de sessão mesclados:** [S1](https://github.com/jfelipekyb/kingyoube-hackbr/pull/1), [S2](https://github.com/jfelipekyb/kingyoube-hackbr/pull/2), [S-Design](https://github.com/jfelipekyb/kingyoube-hackbr/pull/4), [S3](https://github.com/jfelipekyb/kingyoube-hackbr/pull/5), [S4](https://github.com/jfelipekyb/kingyoube-hackbr/pull/6), [S5](https://github.com/jfelipekyb/kingyoube-hackbr/pull/7), [S6](https://github.com/jfelipekyb/kingyoube-hackbr/pull/8), [S7](https://github.com/jfelipekyb/kingyoube-hackbr/pull/9), [S7 ajustes](https://github.com/jfelipekyb/kingyoube-hackbr/pull/10), [S8](https://github.com/jfelipekyb/kingyoube-hackbr/pull/11), [S10](https://github.com/jfelipekyb/kingyoube-hackbr/pull/12), [S11](https://github.com/jfelipekyb/kingyoube-hackbr/pull/13) e [S13](https://github.com/jfelipekyb/kingyoube-hackbr/pull/15).
+- **347 testes** em 51 arquivos no `npm run verify` (de 62 testes em 12 arquivos na S1).
 - Cada PR passou pelo Devin Review; os achados corrigidos estão no registro.
 
 ## Evidências de qualidade
 
-- **326 testes** em 49 arquivos, verdes no `npm run verify` e no CI a cada PR.
-- **Cobertura real** (V8, `npm run test:coverage`): 86,07% das instruções e 90% das linhas; relatório publicado como artefato `cobertura` no CI.
+- **347 testes** em 51 arquivos, verdes no `npm run verify` e no CI a cada PR.
+- **Cobertura real** (V8, `npm run test:coverage`): 86,07% das instruções e 90% das linhas no commit auditado da S11 ([`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md)); relatório publicado como artefato `cobertura` no CI.
 - **Controles de segurança testados:** DARF só com aprovação humana, agente e voz nunca aprovam, quem envia não decide, aprovação simultânea, edição depois de aprovada, outra empresa, webhooks inválidos, limite da voz, auditoria só insere e Kim sem dado sensível.
 - **CI:** lint, typecheck, testes, cobertura, migrate + seed duas vezes com Postgres real, build e gitleaks.
 - Cada controle, com o arquivo e o nome do teste, o run do CI e o que não está provado: [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md).
