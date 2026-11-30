@@ -4,6 +4,7 @@ import { CircleAlert, CloudDownload, FileSearch, Inbox, Mail, MessageCircle, Rad
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PrepareDemoButton } from "@/components/demo/prepare-demo-button";
 import { AgentStatus, type AgentState } from "@/components/ui/agent-status";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
@@ -47,7 +48,7 @@ async function call<T>(path: string, method: "GET" | "POST"): Promise<T> {
   return json as T;
 }
 
-export function SalaDaEquipe({ agents, initial }: { agents: AgentCard[]; initial: RunSnapshot | null }) {
+export function SalaDaEquipe({ agents, initial, ready }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean }) {
   const [snap, setSnap] = useState<RunSnapshot | null>(initial);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,16 +102,40 @@ export function SalaDaEquipe({ agents, initial }: { agents: AgentCard[]; initial
   }, [refresh]);
 
   const finished = snap?.run.status === "concluida";
+  const runButton = useRef<HTMLDivElement>(null);
+  const watchLive = () => {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    runButton.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    if (!running) void run();
+  };
   const conferente = snap?.steps.conferente ?? null;
 
   return (
+    <div className="flex flex-col gap-6">
+    <section aria-labelledby="sala-caminhos" className="rounded-kyb border border-kyb-linha bg-kyb-branco p-4 sm:p-5" data-sala-caminhos>
+      <h2 id="sala-caminhos" className="text-base font-semibold">Por onde quer começar?</h2>
+      <div className="mt-3 grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-2 rounded-kyb border border-kyb-linha p-4">
+          <p className="font-semibold">Ver a equipe trabalhar</p>
+          <p className="text-secundario text-muted-foreground">Acompanhe ao vivo, agente por agente, em cerca de um minuto.</p>
+          <Button variant="outline" size="lg" className="self-start" onClick={watchLive} disabled={running}>
+            Ver a equipe trabalhar
+          </Button>
+        </div>
+        <div className="flex flex-col gap-2 rounded-kyb border border-kyb-linha p-4">
+          <p className="font-semibold">Ver resultados prontos</p>
+          <p className="text-secundario text-muted-foreground">{ready ? "A equipe já rodou. Veja a Carteira com o que precisa de decisão." : "A equipe roda sozinha e você vai direto para a Carteira com os números."}</p>
+          <PrepareDemoButton label="Ver resultados prontos" href="/carteira" ready={ready || finished} />
+        </div>
+      </div>
+    </section>
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section aria-labelledby="sala-agentes" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
+        <div ref={runButton} className="flex flex-wrap items-center gap-3">
           <h2 id="sala-agentes" className="sr-only">
             Agentes da rodada
           </h2>
-          <Button onClick={run} disabled={running} data-tour="rodar-equipe" size="lg">
+          <Button onClick={run} disabled={running} data-tour="rodar-equipe" size="lg" variant="outline">
             {running ? "A equipe está trabalhando…" : finished ? "Rodar a equipe de novo" : "Rodar a equipe"}
           </Button>
           <p className="text-secundario text-muted-foreground">
@@ -218,6 +243,7 @@ export function SalaDaEquipe({ agents, initial }: { agents: AgentCard[]; initial
           <p className="mt-3 text-secundario text-muted-foreground">Nenhum evento ainda.</p>
         )}
       </aside>
+    </div>
     </div>
   );
 }
