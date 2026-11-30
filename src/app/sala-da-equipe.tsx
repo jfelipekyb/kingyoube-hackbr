@@ -247,7 +247,7 @@ export function SalaDaEquipe({ agents, initial, ready, simulado, delivery }: { a
         <h2 id="sala-linha-do-tempo" className="text-base font-semibold">
           Linha do tempo
         </h2>
-        {conferente?.status === "revisado_ok" ? <p className="mt-1 text-secundario text-kyb-verde-texto">A Vera, revisora, refez tudo do zero e não achou diferença.</p> : null}
+        {conferente?.status === "revisado_ok" ? <p className="mt-1 text-secundario text-kyb-verde-texto">O Shin, revisor, refez tudo do zero e não achou diferença.</p> : null}
         {snap && snap.timeline.length > 0 ? (
           <ol className="mt-3 flex max-h-[36rem] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite" aria-relevant="additions" aria-labelledby="sala-linha-do-tempo" tabIndex={0}>
             {snap.timeline.map((e) => (

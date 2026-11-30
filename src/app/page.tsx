@@ -22,7 +22,7 @@ export default async function SalaDaEquipePage() {
     <>
       <PageHeader
         title="Sala da Equipe"
-        description="Cada agente faz a sua parte da conferência da carteira e mostra o que entregou. A Vera, revisora, refaz tudo do zero; no fim, o que precisa da sua decisão."
+        description="Cada agente faz a sua parte da conferência da carteira e mostra o que entregou. O Shin, revisor, refaz tudo do zero; no fim, o que precisa da sua decisão."
       />
       <SalaDaEquipe agents={agents} initial={initial} ready={ready} simulado={isSimulado()} delivery={<EntregasFaixa delivery={delivery} simulado={isSimulado()} />} />
     </>
