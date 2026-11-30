@@ -6,6 +6,17 @@ Projeto da **KingYouBe** no **Hack Brasil 2026**.
 
 **Demonstração pública:** https://hackbrasil.kingyoube.com · roteiro guiado em [/demo](https://hackbrasil.kingyoube.com/demo)
 
+## Como avaliar em 3 minutos
+
+1. Abra a demo e clique em "Ver resultados prontos".
+2. Carteira: a Padaria Boa Massa no topo, com o dinheiro em risco.
+3. Pergunte à Kim "o que eu preciso decidir hoje?".
+4. RAD: o Gaspar prepara a guia, a Ana envia e o servidor não deixa ela aprovar; o Carlos, contador, aprova e gera o DARF.
+5. Auditoria: as tentativas bloqueadas.
+6. Equipe: horas devolvidas e o valor em R$ (projeção).
+
+A demonstração é compartilhada; se encontrar algo diferente, use Reiniciar demonstração.
+
 ![Tour da Equipe CBS: os 8 passos da primeira visita](docs/img/tour.gif)
 
 > Dados simulados — não é consulta real à Receita. A base é fictícia (12 clientes, 412 notas, empresas inventadas) e a Receita roda em modo `SIMULADO`, com respostas tiradas do contrato oficial. Toda tela mostra esse aviso.
