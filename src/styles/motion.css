@@ -14,16 +14,6 @@
   }
 }
 
-@keyframes kyb-balao {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
 @keyframes kyb-entrada {
   from {
     opacity: 0;
@@ -114,21 +104,14 @@
 }
 
 /* Balão da Kim enquanto o áudio toca. */
-.kyb-falando {
-  animation: kyb-balao 1200ms var(--kyb-curva) infinite;
-  transform-origin: center;
-}
-
-/* Avatar da Kim (docs/11, seção 5): parado respira devagar, ouvindo tem anel verde, pensando mostra três pontos. */
+/* Cartão da Kim (docs/11, seção 5): parada, a onda respira devagar; ouvindo tem anel verde, pensando mostra três pontos. */
 .kyb-kim-parado {
   animation: kyb-respira 3200ms var(--kyb-curva) infinite;
-  transform-origin: 50% 60%;
-  transform-box: fill-box;
+  transform-origin: center;
 }
 .kyb-kim-anel {
   animation: kyb-anel 1600ms var(--kyb-curva) infinite;
   transform-origin: center;
-  transform-box: fill-box;
 }
 .kyb-kim-ponto {
   animation: kyb-pontos 1200ms var(--kyb-curva) infinite;
