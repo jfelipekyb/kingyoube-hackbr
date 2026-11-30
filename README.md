@@ -11,7 +11,7 @@ Projeto da **KingYouBe** no **Hack Brasil 2026**.
 1. Abra a demo e clique em "Ver resultados prontos".
 2. Carteira: a Padaria Boa Massa no topo, com o dinheiro em risco.
 3. Pergunte à Kim "o que eu preciso decidir hoje?".
-4. RAD: o Gaspar prepara a guia, a Ana envia e o servidor não deixa ela aprovar; o Carlos, contador, aprova e gera o DARF.
+4. RAD: a Takara prepara a guia, a Ana envia e o servidor não deixa ela aprovar; o Carlos, contador, aprova e gera o DARF.
 5. Auditoria: as tentativas bloqueadas.
 6. Equipe: horas devolvidas e o valor em R$ (projeção).
 
@@ -37,15 +37,15 @@ Cada agente digital tem nome, cargo e uma tarefa, como numa equipe de escritóri
 |---|---|---|---|---|
 | **Carlos** | — | Contador (usuário da demo) | **Decide. Nenhuma guia sai sem a aprovação dele.** | Pessoa |
 | **Ana** | — | Analista do escritório (usuária da demo) | Acompanha a equipe, revisa divergências e envia propostas de RAD | Pessoa |
-| **Kim** | Coreano: ouro | Gestora da equipe | Responde por texto ou voz o que precisa de decisão hoje | Intenção e números por regra; voz sintética (ElevenLabs) |
-| **Jorge** | Grego: o que cultiva e colhe | Assistente fiscal (Captura) | Recebe as notas da carteira | Regra |
-| **Clara** | Latim: clara; apurar é deixar claro | Analista de apuração (Apuração) | Busca na Receita débitos, créditos, pagamentos e recolhimentos | Regra (contrato oficial) |
-| **Irene** | Grego: paz; conciliar é pacificar os números | Analista de conciliação (Conciliador) | Casa nota com Receita e classifica cada diferença (R01–R06) | Regra |
-| **Vera** | Latim: verdadeira | Revisora (Conferente independente) | Refaz a conciliação do zero, com código próprio, e aponta o que não bate | Regra |
-| **Sofia** | Grego: sabedoria | Analista de divergências (Analista) | Explica cada diferença em português simples | Texto por regra; LLM opcional só reescreve, sem mudar número |
-| **Gaspar** | Persa: guardião do tesouro | Analista de tesouraria (Tesouraria) | Prepara a proposta de DARF RAD para o contador | Regra |
-| **Heitor** | Grego: o que guarda e protege | Analista de normas (Vigia) | Lê a documentação oficial da Receita e acha o contato do fornecedor | Firecrawl em lista fechada de páginas |
-| **Ângelo** | Grego: mensageiro | Assistente de relacionamento (Mensageiro) | Cobra o fornecedor e manda o DARF ao financeiro | Resend; WhatsApp simulado |
+| **Kim** | 金 (ouro, em coreano) | Gestora da equipe | Responde por texto ou voz o que precisa de decisão hoje | Intenção e números por regra; voz sintética (ElevenLabs) |
+| **Hiro** | 広 (amplo) | Assistente fiscal (Captura) | Recebe as notas da carteira | Regra |
+| **Akira** | 明 (claro) | Analista de apuração (Apuração) | Busca na Receita débitos, créditos, pagamentos e recolhimentos | Regra (contrato oficial) |
+| **Yui** | 結 (laço, unir) | Analista de conciliação (Conciliador) | Casa nota com Receita e classifica cada diferença (R01–R06) | Regra |
+| **Shin** | 真 (verdade) | Revisor (Conferente independente) | Refaz a conciliação do zero, com código próprio, e aponta o que não bate | Regra |
+| **Chie** | 知恵 (sabedoria) | Analista de divergências (Analista) | Explica cada diferença em português simples | Texto por regra; LLM opcional só reescreve, sem mudar número |
+| **Takara** | 宝 (tesouro) | Analista de tesouraria (Tesouraria) | Prepara a proposta de DARF RAD para o contador | Regra |
+| **Mamoru** | 守 (proteger) | Analista de normas (Vigia) | Lê a documentação oficial da Receita e acha o contato do fornecedor | Firecrawl em lista fechada de páginas |
+| **Nobu** | 信 (confiança; o ideograma de "comunicação") | Assistente de relacionamento (Mensageiro) | Cobra o fornecedor e manda o DARF ao financeiro | Resend; WhatsApp simulado |
 
 **A regra fiscal calcula, a IA explica e fala, e o contador decide.** Valor, status e estado de proposta saem só de código determinístico e testado. A IA, quando existe, redige texto a partir de fatos já calculados ou dá voz ao que a base já respondeu.
 
