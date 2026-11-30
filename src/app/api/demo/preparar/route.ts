@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
 import { isSimulado } from "@/lib/config";
-import { prepareDemo, PrepareError } from "@/services/demo";
+import { clientIp, hasFinishedRun, limitPerIp, prepareDemo, PrepareError } from "@/services/demo";
 import { AGENTS } from "@/services/equipe/agents";
 import { isFinal, latestRun, ROUND_AGENTS, RunError } from "@/services/equipe/run";
 
@@ -9,10 +9,16 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /** "Ver resultados prontos": roda a equipe no servidor se ainda não houver rodada concluída (idempotente, sem recriar a base). */
-export async function POST() {
+export async function POST(request: Request) {
   if (!isSimulado()) return NextResponse.json({ erro: "resultados prontos só existem no modo SIMULADO" }, { status: 409 });
+  const db = getDb();
+  const done = await hasFinishedRun(db);
+  if (done) return NextResponse.json({ ok: true, status: "pronta", runId: done });
+  // Cada chamada fica no servidor até a equipe terminar: uma por minuto por IP.
+  const retry = await limitPerIp(db, { action: "demo.preparar", ip: clientIp(request.headers) });
+  if (retry) return NextResponse.json({ erro: `A equipe já está rodando. Tente de novo em ${retry} s.` }, { status: 429, headers: { "retry-after": String(retry) } });
   try {
-    const result = await prepareDemo(getDb(), { actor: "sistema:demo" });
+    const result = await prepareDemo(db, { actor: "sistema:demo" });
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
     if (e instanceof PrepareError || e instanceof RunError) return NextResponse.json({ erro: e.message }, { status: 409 });

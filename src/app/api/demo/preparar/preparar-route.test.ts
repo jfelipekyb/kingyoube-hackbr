@@ -8,7 +8,8 @@ import { createTestDb } from "@/test/db";
 let db: Db;
 let close: () => Promise<void>;
 vi.mock("@/db/client", () => ({ getDb: () => db }));
-const { POST } = await import("./route");
+const { POST: post } = await import("./route");
+const POST = (ip = "192.0.2.10") => post(new Request("http://localhost/api/demo/preparar", { method: "POST", headers: { "x-forwarded-for": ip } }));
 
 beforeAll(async () => {
   ({ db, close } = await createTestDb());
@@ -33,5 +34,15 @@ describe("POST /api/demo/preparar", () => {
     expect(await second.json()).toMatchObject({ ok: true, status: "pronta" });
     expect((await db.select({ n: count() }).from(agentRuns))[0].n).toBe(1);
     expect((await db.select({ n: count() }).from(radProposals))[0].n).toBe(2);
+  }, 120_000);
+
+  it("antes da rodada concluída, só uma preparação por minuto por IP", async () => {
+    vi.stubEnv("RECEITA_MODE", "SIMULADO");
+    await seedDemo(db, { demoToday: "2026-11-20" });
+    expect((await POST("192.0.2.20")).status).toBe(200);
+    await seedDemo(db, { demoToday: "2026-11-20" });
+    const limited = await POST("192.0.2.20");
+    expect(limited.status).toBe(429);
+    expect((await db.select({ n: count() }).from(agentRuns))[0].n).toBe(0);
   }, 120_000);
 });
