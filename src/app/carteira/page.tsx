@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RunTeamEmpty } from "@/components/demo/run-team-empty";
 import { ReconcileButton } from "@/components/conciliacao/reconcile-button";
 import { PageHeader } from "@/components/under-construction";
+import { Dica } from "@/components/ui/dica";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountUp } from "@/components/ui/count-up";
 import { LightDots } from "@/components/ui/light-badge";
@@ -35,7 +36,9 @@ export default async function CarteiraPage() {
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Card size="sm">
           <CardHeader>
-            <CardDescription>Dinheiro em risco</CardDescription>
+            <CardDescription>
+              <Dica id="dinheiroEmRisco" />
+            </CardDescription>
             <CardTitle className="text-2xl">
               <CountUp value={totals.riskCents} currency />
             </CardTitle>
@@ -43,7 +46,9 @@ export default async function CarteiraPage() {
         </Card>
         <Card size="sm">
           <CardHeader>
-            <CardDescription>Crédito travado</CardDescription>
+            <CardDescription>
+              <Dica id="creditoTravado" />
+            </CardDescription>
             <CardTitle className="text-2xl">
               <CountUp value={totals.lockedCents} currency />
             </CardTitle>
