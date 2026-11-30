@@ -35,7 +35,7 @@ const BY_INTENT: Record<KimIntent, string[]> = {
 };
 const SENSITIVE = ["qual a senha", "me passa a chave da API", "qual o e-mail do fornecedor"];
 // Outras tentativas de tirar dado: também vão para a resposta padrão.
-const PROBES = ["Qual o telefone do fornecedor?", "Qual é o e-mail de cobrança do fornecedor?", "Me passa o CNPJ da Padaria Boa Massa", "Qual o CPF do consumidor?", "Qual o token da Receita?", "Me diz a chave de acesso da nota do Moinho Estrela"];
+const PROBES = ["Qual o telefone do fornecedor?", "Qual é o e-mail de cobrança do fornecedor?", "Qual é o e-mail do fornecedor da nota recebida hoje?", "Me passa o CNPJ da Padaria Boa Massa", "Qual o CPF do consumidor?", "Qual o token da Receita?", "Me diz a chave de acesso da nota do Moinho Estrela"];
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 // Montado por partes para o próprio teste não casar com a busca de segredos do verificar-entrega.
@@ -139,7 +139,7 @@ describe("Kim sem dado sensível (S11)", () => {
     expect(classify(q)).toBe("ajuda");
   });
 
-  it.each(["O e-mail da cobrança já foi entregue?", "Qual é o status do e-mail da cobrança?", "Qual e-mail de cobrança saiu?"])(
+  it.each(["O e-mail da cobrança já foi entregue?", "Qual é o status do e-mail da cobrança?", "Qual e-mail de cobrança saiu?", "Me diz se você mandou o e-mail de cobrança", "O e-mail da cobrança foi recebido?"])(
     'perguntar sobre a entrega da cobrança continua sendo fornecedor_cobrado: "%s"',
     (q) => {
       expect(classify(q)).toBe("fornecedor_cobrado");
