@@ -312,6 +312,8 @@ export async function runAgentStep(deps: RunDeps, runId: string, agent: string):
       and(
         eq(agentRuns.id, runId),
         eq(agentRuns.status, "rodando"),
+        // Passo concluído por outra chamada entre a leitura e o claim não é refeito.
+        sql`coalesce(${agentRuns.steps} -> ${agent} ->> 'status', '') not in ('feito', 'revisado_ok', 'revisado_divergente')`,
         or(
           sql`${agentRuns.steps} -> ${agent} is null`,
           sql`(${agentRuns.steps} -> ${agent} ->> 'status') = 'erro'`,
