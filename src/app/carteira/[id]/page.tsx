@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RunTeamEmpty } from "@/components/demo/run-team-empty";
 import { ReconcileButton } from "@/components/conciliacao/reconcile-button";
 import { CustomerTable, LightFilter, SupplierTable } from "@/components/semaforos/tables";
 import { PageHeader } from "@/components/under-construction";
@@ -57,6 +58,7 @@ export default async function ClientPanelPage({ params, searchParams }: { params
           </Link>
         ))}
       </nav>
+      {!m.reconciled ? <RunTeamEmpty className="mb-4" message="A equipe ainda não rodou: este cliente ainda não foi conferido com a Receita." /> : null}
       {tab === "resumo" ? <Summary m={m} id={id} /> : null}
       {tab === "fornecedores" ? <Suppliers id={id} color={color} hrefFor={(c) => href("fornecedores", c)} /> : null}
       {tab === "clientes" ? <Customers id={id} color={color} hrefFor={(c) => href("clientes", c)} /> : null}

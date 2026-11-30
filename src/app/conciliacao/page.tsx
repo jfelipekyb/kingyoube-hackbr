@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ReconcileButton } from "@/components/conciliacao/reconcile-button";
 import { PageHeader } from "@/components/under-construction";
 import { Card } from "@/components/ui/card";
+import { RunTeamEmpty } from "@/components/demo/run-team-empty";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ITEM_STATUS_LABEL, ItemStatusBadge } from "@/components/ui/item-status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -73,7 +74,11 @@ export default async function ConciliacaoPage({ searchParams }: { searchParams: 
       </form>
       <Card className="py-0">
         {rows.length === 0 ? (
-          <EmptyState message={company && company.reconciled ? "Nenhum item com estes filtros." : "Este cliente ainda não foi conciliado. Sincronize com a Receita e clique em “Conciliar este cliente”."} />
+          company && company.reconciled ? (
+            <EmptyState message="Nenhum item com estes filtros." />
+          ) : (
+            <RunTeamEmpty message="A equipe ainda não rodou: este cliente ainda não foi conciliado com a Receita." />
+          )
         ) : (
           <Table>
             <TableHeader>

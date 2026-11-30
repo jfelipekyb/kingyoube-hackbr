@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/under-construction";
 import { RadStateBadge } from "@/components/rad/rad-state-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { RunTeamEmpty } from "@/components/demo/run-team-empty";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LightBadge } from "@/components/ui/light-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -59,7 +60,11 @@ export default async function RadPage({ searchParams }: { searchParams: Promise<
           </CardHeader>
           <CardContent className="px-0">
             {candidates.length === 0 ? (
-              <EmptyState message="Nenhuma compra candidata. Sincronize com a Receita se ainda não sincronizou." action={<Link href="/sincronizacao" className="text-sm font-semibold text-kyb-azul underline underline-offset-4">Abrir Sincronização</Link>} />
+              company.reconciled ? (
+                <EmptyState message="Nenhuma compra candidata neste cliente." action={<Link href="/carteira" className="text-sm font-semibold text-kyb-azul underline underline-offset-4">Ver a Carteira</Link>} />
+              ) : (
+                <RunTeamEmpty message="A equipe ainda não rodou: sem conciliação, não há compra candidata a RAD." />
+              )
             ) : (
               <Table>
                 <TableHeader>
