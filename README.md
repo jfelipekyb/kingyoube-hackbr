@@ -11,8 +11,8 @@ Projeto da **KingYouBe** no **Hack Brasil 2026**.
 1. Abra a demo e clique em "Ver resultados prontos".
 2. Carteira: a Padaria Boa Massa no topo, com o dinheiro em risco.
 3. Pergunte à Kim "o que eu preciso decidir hoje?".
-4. RAD: a Takara prepara a guia, a Ana envia e o servidor não deixa ela aprovar; o Carlos, contador, aprova e gera o DARF.
-5. Auditoria: as tentativas bloqueadas.
+4. RAD: a Takara prepara a guia, a Ana envia e o servidor não deixa ela aprovar; o Carlos, contador, testa "Gerar DARF antes da aprovação" (recusado), depois aprova e gera o DARF.
+5. Auditoria: use o filtro "Bloqueadas" para ver as tentativas recusadas pelo servidor.
 6. Equipe: horas devolvidas e o valor em R$ (projeção).
 
 A demonstração é compartilhada; se encontrar algo diferente, use Reiniciar demonstração.
@@ -37,15 +37,15 @@ Cada agente digital tem nome, cargo e uma tarefa, como numa equipe de escritóri
 |---|---|---|---|---|
 | **Carlos** | — | Contador (usuário da demo) | **Decide. Nenhuma guia sai sem a aprovação dele.** | Pessoa |
 | **Ana** | — | Analista do escritório (usuária da demo) | Acompanha a equipe, revisa divergências e envia propostas de RAD | Pessoa |
-| **Kim** | 金 (ouro, em coreano) | Gestora da equipe | Responde por texto ou voz o que precisa de decisão hoje | Intenção e números por regra; voz sintética (ElevenLabs) |
-| **Hiro** | 広 (amplo) | Assistente fiscal (Captura) | Recebe as notas da carteira | Regra |
-| **Akira** | 明 (claro) | Analista de apuração (Apuração) | Busca na Receita débitos, créditos, pagamentos e recolhimentos | Regra (contrato oficial) |
-| **Yui** | 結 (laço, unir) | Analista de conciliação (Conciliador) | Casa nota com Receita e classifica cada diferença (R01–R06) | Regra |
-| **Shin** | 真 (verdade) | Revisor (Conferente independente) | Refaz a conciliação do zero, com código próprio, e aponta o que não bate | Regra |
-| **Chie** | 知恵 (sabedoria) | Analista de divergências (Analista) | Explica cada diferença em português simples | Texto por regra; LLM opcional só reescreve, sem mudar número |
-| **Takara** | 宝 (tesouro) | Analista de tesouraria (Tesouraria) | Prepara a proposta de DARF RAD para o contador | Regra |
-| **Mamoru** | 守 (proteger) | Analista de normas (Vigia) | Lê a documentação oficial da Receita e acha o contato do fornecedor | Firecrawl em lista fechada de páginas |
-| **Nobu** | 信 (confiança; o ideograma de "comunicação") | Assistente de relacionamento (Mensageiro) | Cobra o fornecedor e manda o DARF ao financeiro | Resend; WhatsApp simulado |
+| **Kim** | 金, ouro (coreano) | Gestora da equipe | Responde por texto ou voz o que precisa de decisão hoje | Intenção e números por regra; voz sintética (ElevenLabs) |
+| **Hiro** | 広, amplo: reúne as notas de toda a carteira | Assistente fiscal (Captura) | Recebe as notas da carteira | Regra |
+| **Akira** | 明, claro: apurar é deixar claro | Analista de apuração (Apuração) | Busca na Receita débitos, créditos, pagamentos e recolhimentos | Regra (contrato oficial) |
+| **Yui** | 結, laço, unir: liga cada nota ao que a Receita apurou | Analista de conciliação (Conciliador) | Casa nota com Receita e classifica cada diferença (R01–R06) | Regra |
+| **Shin** | 真, verdade | Revisor (Conferente independente) | Refaz a conciliação do zero, com código próprio, e aponta o que não bate | Regra |
+| **Chie** | 知恵, sabedoria | Analista de divergências (Analista) | Explica cada diferença em português simples | Texto por regra; LLM opcional só reescreve, sem mudar número |
+| **Takara** | 宝, tesouro | Analista de tesouraria (Tesouraria) | Prepara a proposta de DARF RAD para o contador | Regra |
+| **Mamoru** | 守, proteger, guardar | Analista de normas (Vigia) | Lê a documentação oficial da Receita e acha o contato do fornecedor | Firecrawl em lista fechada de páginas |
+| **Nobu** | 信, confiança; o ideograma de "comunicação" | Assistente de relacionamento (Mensageiro) | Cobra o fornecedor e manda o DARF ao financeiro | Resend; WhatsApp simulado |
 
 **A regra fiscal calcula, a IA explica e fala, e o contador decide.** Valor, status e estado de proposta saem só de código determinístico e testado. A IA, quando existe, redige texto a partir de fatos já calculados ou dá voz ao que a base já respondeu.
 
@@ -101,14 +101,14 @@ Na demonstração, a Padaria Boa Massa aparece no topo da Carteira. O Moinho Est
 
 Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md) e do `npm run verify` rodado na S14:
 
-- **13 sessões** já mescladas entre 25 e 30 de novembro de 2026 (S1 a S8, com a S4 em duas sessões e a S7 com sessão de ajustes, além da S-Design, S10 e S11); **S13 e S14** são as sessões finais deste envio.
-- **12 PRs de sessão mesclados:** [S1](https://github.com/jfelipekyb/kingyoube-hackbr/pull/1), [S2](https://github.com/jfelipekyb/kingyoube-hackbr/pull/2), [S-Design](https://github.com/jfelipekyb/kingyoube-hackbr/pull/4), [S3](https://github.com/jfelipekyb/kingyoube-hackbr/pull/5), [S4](https://github.com/jfelipekyb/kingyoube-hackbr/pull/6), [S5](https://github.com/jfelipekyb/kingyoube-hackbr/pull/7), [S6](https://github.com/jfelipekyb/kingyoube-hackbr/pull/8), [S7](https://github.com/jfelipekyb/kingyoube-hackbr/pull/9), [S7 ajustes](https://github.com/jfelipekyb/kingyoube-hackbr/pull/10), [S8](https://github.com/jfelipekyb/kingyoube-hackbr/pull/11), [S10](https://github.com/jfelipekyb/kingyoube-hackbr/pull/12) e [S11](https://github.com/jfelipekyb/kingyoube-hackbr/pull/13).
-- **339 testes** em 51 arquivos no `npm run verify` (de 62 testes em 12 arquivos na S1).
+- **14 sessões** já mescladas entre 25 e 30 de novembro de 2026 (S1 a S8, com a S4 em duas sessões e a S7 com sessão de ajustes, além da S-Design, S10, S11 e S13); **S13 e S14** são as sessões finais deste envio.
+- **13 PRs de sessão mesclados:** [S1](https://github.com/jfelipekyb/kingyoube-hackbr/pull/1), [S2](https://github.com/jfelipekyb/kingyoube-hackbr/pull/2), [S-Design](https://github.com/jfelipekyb/kingyoube-hackbr/pull/4), [S3](https://github.com/jfelipekyb/kingyoube-hackbr/pull/5), [S4](https://github.com/jfelipekyb/kingyoube-hackbr/pull/6), [S5](https://github.com/jfelipekyb/kingyoube-hackbr/pull/7), [S6](https://github.com/jfelipekyb/kingyoube-hackbr/pull/8), [S7](https://github.com/jfelipekyb/kingyoube-hackbr/pull/9), [S7 ajustes](https://github.com/jfelipekyb/kingyoube-hackbr/pull/10), [S8](https://github.com/jfelipekyb/kingyoube-hackbr/pull/11), [S10](https://github.com/jfelipekyb/kingyoube-hackbr/pull/12), [S11](https://github.com/jfelipekyb/kingyoube-hackbr/pull/13) e [S13](https://github.com/jfelipekyb/kingyoube-hackbr/pull/15).
+- **347 testes** em 51 arquivos no `npm run verify` (de 62 testes em 12 arquivos na S1).
 - Cada PR passou pelo Devin Review; os achados corrigidos estão no registro.
 
 ## Evidências de qualidade
 
-- **339 testes** em 51 arquivos, verdes no `npm run verify` e no CI a cada PR.
+- **347 testes** em 51 arquivos, verdes no `npm run verify` e no CI a cada PR.
 - **Cobertura real** (V8, `npm run test:coverage`): 86,07% das instruções e 90% das linhas no commit auditado da S11 ([`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md)); relatório publicado como artefato `cobertura` no CI.
 - **Controles de segurança testados:** DARF só com aprovação humana, agente e voz nunca aprovam, quem envia não decide, aprovação simultânea, edição depois de aprovada, outra empresa, webhooks inválidos, limite da voz, auditoria só insere e Kim sem dado sensível.
 - **CI:** lint, typecheck, testes, cobertura, migrate + seed duas vezes com Postgres real, build e gitleaks.
