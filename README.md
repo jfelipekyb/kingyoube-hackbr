@@ -108,8 +108,8 @@ Números de [`docs/DEVIN-LOG.md`](docs/DEVIN-LOG.md) e do `npm run verify` rodad
 
 ## Evidências de qualidade
 
-- **326 testes** em 49 arquivos, verdes no `npm run verify` e no CI a cada PR.
-- **Cobertura real** (V8, `npm run test:coverage`): 86,07% das instruções e 90% das linhas; relatório publicado como artefato `cobertura` no CI.
+- **339 testes** em 51 arquivos, verdes no `npm run verify` e no CI a cada PR.
+- **Cobertura real** (V8, `npm run test:coverage`): 86,07% das instruções e 90% das linhas no commit auditado da S11 ([`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md)); relatório publicado como artefato `cobertura` no CI.
 - **Controles de segurança testados:** DARF só com aprovação humana, agente e voz nunca aprovam, quem envia não decide, aprovação simultânea, edição depois de aprovada, outra empresa, webhooks inválidos, limite da voz, auditoria só insere e Kim sem dado sensível.
 - **CI:** lint, typecheck, testes, cobertura, migrate + seed duas vezes com Postgres real, build e gitleaks.
 - Cada controle, com o arquivo e o nome do teste, o run do CI e o que não está provado: [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md).
