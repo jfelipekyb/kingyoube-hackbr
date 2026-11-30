@@ -51,12 +51,14 @@ O mesmo raciocínio do lado das vendas: o risco é a empresa dever a CBS de uma 
 - Modo real atrás de `WHATSAPP_MODE=NVOIP` + credenciais da Nvoip como segredo; envio real precisa de número habilitado e modelo de mensagem aprovado no WhatsApp, por isso **fica desligado na demo** (decisão 2 dos sócios) e testado com `fetch` simulado.
 - Nenhum número de telefone real no repositório: destinatários vêm de variável de ambiente.
 
-## 5. Avatar da Kim com ElevenLabs
+## 5. Kim: cartão de identidade com onda de voz (ElevenLabs)
 
-- Avatar 2D da Kim no padrão da marca (ilustração própria em SVG, Azul Comando e Verde Liberdade, com a coroa e o balão), com **boca e olhos animados** enquanto fala.
-- Sincronia labial pelo endpoint da ElevenLabs que devolve o áudio com os tempos de cada caractere (`text-to-speech/{voice_id}/with-timestamps`); se não houver tempos, a boca segue o volume do áudio (Web Audio). A mesma marcação de tempo gera a **legenda palavra a palavra**.
-- Estados do avatar: parado (respira devagar), ouvindo (anel verde), pensando (três pontos), falando (boca sincronizada), com `prefers-reduced-motion`.
-- Rótulo fixo "voz e avatar sintéticos". Sem chave da ElevenLabs, o avatar responde em texto com a legenda e a boca parada.
+> **Decisão do time em 29/11/2026 (S10):** o avatar ilustrado da Kim (rosto em SVG com coroa, olhos e boca, feito na S7) foi **substituído** por um cartão de identidade com onda de voz. A Kim não tem rosto: nada de foto, ilustração de rosto ou imagem gerada. O logo não muda.
+
+- Cartão de identidade: monograma **"K"** em círculo Azul Comando com detalhe em Verde Liberdade (tokens de `docs/10`), nome **"Kim"** e cargo **"Gestora da Equipe CBS"**. Ao lado, uma **onda de voz com 7 barras**. O mesmo monograma aparece no organograma (`/equipe`).
+- A onda segue os tempos de cada caractere do endpoint da ElevenLabs (`text-to-speech/{voice_id}/with-timestamps`, calculados em `lipsync.ts`); se não houver tempos, segue o volume do áudio (Web Audio). A mesma marcação de tempo gera a **legenda palavra a palavra**.
+- Estados: parada (barras baixas, respiração lenta), ouvindo (anel verde no monograma), pensando (três pontos), falando (barras acompanhando a fala), com `prefers-reduced-motion` (sem animação; as barras ficam paradas).
+- Rótulo fixo **"voz sintética"** (fecha a P32). Sem chave da ElevenLabs, a Kim responde em texto com a legenda e a onda parada.
 
 ## Onde entra no backlog
 
@@ -66,7 +68,7 @@ O mesmo raciocínio do lado das vendas: o risco é a empresa dever a CBS de uma 
 | Trava "ciente da recusa" na aprovação do RAD de fornecedor vermelho | **S4** |
 | Canal WhatsApp simulado no Mensageiro + resumo do dia da Kim | **S4** (canal) e **S7** (resumo) |
 | Respostas do fornecedor à cobrança ("vou recolher" / "não aceito") | **S5** |
-| Avatar com sincronia labial e intenções novas da Kim | **S7** |
+| Avatar com sincronia labial e intenções novas da Kim (avatar substituído pelo cartão com onda de voz na S10) | **S7** / **S10** |
 | WhatsApp real pela Nvoip | **S9** (opcional, desligado na demo) |
 
 ## Critérios de aceite
@@ -75,4 +77,4 @@ O mesmo raciocínio do lado das vendas: o risco é a empresa dever a CBS de uma 
 - [ ] Seed continua dando exatamente os números de `docs/06`; mais: fornecedores da Padaria = 1 vermelho, 1 amarelo, demais verdes; vendas da Padaria = 1 vermelho, 1 amarelo, demais verdes.
 - [ ] Aprovar RAD de fornecedor vermelho sem marcar "ciente" → 409 (teste).
 - [ ] Mensagem de WhatsApp simulada aparece na prévia e na auditoria; nenhum envio real em CI.
-- [ ] Gravação curta: Kim falando com a boca sincronizada e a legenda.
+- [ ] Gravação curta: Kim falando com a onda de voz sincronizada e a legenda (S10; na S7 era a boca do avatar).

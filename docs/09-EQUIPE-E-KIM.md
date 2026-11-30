@@ -126,7 +126,7 @@ As frases se ajustam aos números (singular/plural, "todas na" quando é um clie
 
 ### Tela da Kim
 
-- Avatar da Kim, botão grande de microfone, botões de pergunta pronta, campo de texto.
+- Cartão de identidade da Kim (monograma "K", nome, cargo "Gestora da Equipe CBS" e onda de voz; sem rosto desde a S10, ver `docs/11` seção 5), botão grande de microfone, botões de pergunta pronta, campo de texto.
 - Legenda da pergunta e da resposta; onda sonora animada enquanto fala.
 - Rótulo fixo **"voz sintética"**.
 - A Kim também aparece como cartão na Sala da Equipe e no topo do organograma.
