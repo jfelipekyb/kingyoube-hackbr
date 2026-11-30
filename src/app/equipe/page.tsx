@@ -1,3 +1,4 @@
+import { CapacityLine } from "@/components/equipe/capacity-line";
 import { MemberCard } from "@/components/equipe/member-card";
 import { PageHeader } from "@/components/under-construction";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +15,7 @@ import { PremissasTable, type PremiseRow } from "./premissas";
 export const dynamic = "force-dynamic";
 
 const NEXT_HIRES = ["Equipe IBS", "Faturamento", "Cobrança", "Conciliação bancária", "Rentabilidade da carteira", "Obrigações acessórias"];
-const PROJECTION_UNITS: Record<string, string> = { rodadas_por_mes: "por mês", clientes_projecao: "clientes", horas_pessoa_mes: "horas" };
+const PROJECTION_UNITS: Record<string, string> = { rodadas_por_mes: "por mês", clientes_projecao: "clientes", horas_pessoa_mes: "horas", custo_hora: "por hora" };
 
 const h1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const n0 = new Intl.NumberFormat("pt-BR");
@@ -32,7 +33,7 @@ export default async function EquipePage() {
   const kim = AGENTS.find((a) => a.key === "kim")!;
   const team = ROUND_AGENTS.filter((k) => k !== "kim").map((k) => AGENTS.find((a) => a.key === k)!);
   const taskRows: PremiseRow[] = hours.standards.map((s) => ({ tipo: "tarefa", chave: s.task, label: s.label, valor: s.minutes, unidade: "min", atualizadoPor: who(s.updatedBy) }));
-  const projRows: PremiseRow[] = hours.premises.map((p) => ({ tipo: "projecao", chave: p.key, label: p.label, valor: p.value, unidade: PROJECTION_UNITS[p.key] ?? "", atualizadoPor: who(p.updatedBy) }));
+  const projRows: PremiseRow[] = hours.premises.map((p) => ({ tipo: "projecao", chave: p.key, label: p.label, valor: p.value, unidade: PROJECTION_UNITS[p.key] ?? "", atualizadoPor: who(p.updatedBy), dinheiro: p.key === "custo_hora" }));
   const last = hours.lastRun;
 
   return (
@@ -150,6 +151,7 @@ export default async function EquipePage() {
                 <p>
                   Equivale a <strong className="tabular-nums">{h1.format(hours.projection.fte)}</strong> analistas em tempo integral.
                 </p>
+                <CapacityLine capacity={hours.capacity} />
                 <p className="text-secundario text-muted-foreground">
                   Base: {h1.format(last.hours)} h ÷ {n0.format(hours.clientsInRun)} clientes da demonstração. É uma conta com as premissas abaixo, não uma medição.
                 </p>

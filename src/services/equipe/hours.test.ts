@@ -6,7 +6,7 @@ import { DEMO_USERS } from "@/seed/demo-data";
 import { EFFORT_STANDARDS } from "@/seed/effort";
 import { seedDemo } from "@/seed/seed";
 import { createTestDb } from "@/test/db";
-import { hoursFromCounts, projectHours, returnedHours } from "./hours";
+import { capacityValue, hoursFromCounts, parseHourCost, projectHours, returnedHours } from "./hours";
 
 let db: Db;
 let close: () => Promise<void>;
@@ -75,5 +75,45 @@ describe("Horas devolvidas e projeção (docs/06, docs/09)", () => {
     expect((await patch("contador", { tipo: "tarefa", chave: "conferir_nota", valor: 2.5 })).status).toBe(400);
     expect((await patch("contador", { tipo: "tarefa", chave: "nao_existe", valor: 5 })).status).toBe(404);
     expect((await patch("contador", { tipo: "outro", chave: "x", valor: 1 })).status).toBe(400);
+  });
+
+  describe("valor das horas em R$ (custo_hora)", () => {
+    it("seed: custo da hora R$ 50,00 em centavos; 1.974 min × 200 clientes ÷ 12 × R$ 50,00 ≈ R$ 27.416,67 por mês", () => {
+      const v = capacityValue(1974, 12, { targetClients: 200, roundsPerMonth: 1 }, 5000n);
+      expect(typeof v.monthlyCents).toBe("bigint");
+      // 1974 × 200 × 1 × 5000 ÷ (60 × 12) = 2.741.666,67 centavos → meio para cima no centavo.
+      expect(v.monthlyCents).toBe(2_741_667n);
+      expect(v.monthlyHours).toBeCloseTo(548.33, 2);
+      expect(capacityValue(0, 0, {}, 5000n).monthlyCents).toBe(0n);
+      expect(capacityValue(60, 1, { targetClients: 1, roundsPerMonth: 1 }, 5000n).monthlyCents).toBe(5000n);
+    });
+
+    it("texto em reais vira centavos sem float; formatos inválidos são recusados", () => {
+      expect(parseHourCost("50,00")).toBe(5000n);
+      expect(parseHourCost("72.5")).toBe(7250n);
+      for (const bad of ["", "abc", "50,005", "1e3", "-5", "0,50", "10000,01"]) expect(() => parseHourCost(bad)).toThrow();
+    });
+
+    it("Analista não muda o custo da hora (403, auditado como negado)", async () => {
+      const res = await patch("analista", { tipo: "projecao", chave: "custo_hora", valor: "80,00" });
+      expect(res.status).toBe(403);
+      expect((await returnedHours(db)).capacity.hourCostCents).toBe(5000n);
+      const denied = await db.select().from(s.auditLog).where(and(eq(s.auditLog.action, "equipe.premissa"), eq(s.auditLog.result, "negado"), eq(s.auditLog.entityId, "custo_hora")));
+      expect(denied[0]).toMatchObject({ actor: `usuario:${ana.id}`, entity: "team_premise" });
+    });
+
+    it("Contador muda o custo da hora: valor recalcula e a auditoria grava de → para em centavos", async () => {
+      expect((await patch("contador", { tipo: "projecao", chave: "custo_hora", valor: "abc" })).status).toBe(400);
+      const res = await patch("contador", { tipo: "projecao", chave: "custo_hora", valor: "80,00" });
+      expect(res.status).toBe(200);
+      const h = await returnedHours(db);
+      expect(h.capacity.hourCostCents).toBe(8000n);
+      const minutes = BigInt(h.lastRun!.minutes);
+      const num = minutes * BigInt(h.projection.clients) * 2n * 8000n;
+      const den = 60n * 12n;
+      expect(h.capacity.monthlyCents).toBe((num * 2n + den) / (2n * den));
+      const [audit] = await db.select().from(s.auditLog).where(and(eq(s.auditLog.action, "equipe.premissa"), eq(s.auditLog.result, "ok"), eq(s.auditLog.entityId, "custo_hora")));
+      expect(audit).toMatchObject({ actor: `usuario:${carlos.id}`, entity: "team_premise", details: { de: 5000, para: 8000 } });
+    });
   });
 });

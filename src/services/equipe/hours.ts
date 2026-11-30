@@ -2,6 +2,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { agentRuns, effortStandards, teamPremises, users } from "@/db/schema";
 import type { Db } from "@/db/types";
+import { parseCents } from "@/lib/money";
 import { recordAudit } from "@/services/auditoria";
 import { TEAM_PREMISES } from "@/seed/effort";
 
@@ -59,7 +60,35 @@ export function projectHours(lastRunHours: number, clientsInRun: number, premise
 
 export type TeamPremise = typeof teamPremises.$inferSelect;
 const PREMISE_KEYS = { rodadas_por_mes: "roundsPerMonth", clientes_projecao: "targetClients", horas_pessoa_mes: "hoursPerPersonMonth" } as const;
-const PREMISE_LIMITS: Record<string, [number, number]> = { rodadas_por_mes: [1, 31], clientes_projecao: [1, 100_000], horas_pessoa_mes: [1, 744] };
+const PREMISE_LIMITS: Record<string, [number, number]> = { rodadas_por_mes: [1, 31], clientes_projecao: [1, 100_000], horas_pessoa_mes: [1, 744], custo_hora: [100, 1_000_000] };
+export const DEFAULT_HOUR_COST_CENTS = 5000n;
+
+/** Custo da hora em centavos (`bigint`); base sem a linha usa R$ 50,00. */
+export function hourCostCentsOf(rows: readonly Pick<TeamPremise, "key" | "value">[]): bigint {
+  const row = rows.find((r) => r.key === "custo_hora");
+  return row ? BigInt(row.value) : DEFAULT_HOUR_COST_CENTS;
+}
+
+export interface CapacityValue {
+  /** Horas por mês da projeção (mesma conta de `projectHours`). */
+  monthlyHours: number;
+  hourCostCents: bigint;
+  /** ≈ horas por mês × custo da hora, em centavos; arredondado meio para cima no centavo. */
+  monthlyCents: bigint;
+}
+
+/**
+ * Valor em reais da capacidade devolvida (projeção, não medição), sem float no dinheiro:
+ * minutos da rodada × clientes da projeção × rodadas por mês × centavos por hora ÷ (60 × clientes da rodada).
+ */
+export function capacityValue(lastRunMinutes: number, clientsInRun: number, premises: Partial<ProjectionPremises>, hourCostCents: bigint): CapacityValue {
+  const p = { ...DEFAULT_PREMISES, ...premises };
+  const monthlyHours = projectHours(lastRunMinutes / 60, clientsInRun, p).monthlyHours;
+  if (clientsInRun <= 0 || !Number.isInteger(lastRunMinutes)) return { monthlyHours, hourCostCents, monthlyCents: 0n };
+  const num = BigInt(lastRunMinutes) * BigInt(p.targetClients) * BigInt(p.roundsPerMonth) * hourCostCents;
+  const den = 60n * BigInt(clientsInRun);
+  return { monthlyHours, hourCostCents, monthlyCents: (num * 2n + den) / (2n * den) };
+}
 
 /** Premissas da projeção; base antiga sem a tabela preenchida usa os valores de docs/06. */
 export async function listPremises(db: Db): Promise<TeamPremise[]> {
@@ -88,6 +117,7 @@ export interface ReturnedHours {
   /** Clientes na última rodada concluída. */
   clientsInRun: number;
   projection: Projection;
+  capacity: CapacityValue;
 }
 
 export async function returnedHours(db: Db): Promise<ReturnedHours> {
@@ -107,6 +137,7 @@ export async function returnedHours(db: Db): Promise<ReturnedHours> {
     premises,
     clientsInRun,
     projection: projectHours(lastRun?.hours ?? 0, clientsInRun, premisesOf(premises)),
+    capacity: capacityValue(lastRun?.minutes ?? 0, clientsInRun, premisesOf(premises), hourCostCentsOf(premises)),
   };
 }
 
@@ -129,6 +160,26 @@ async function requireContador(db: Db, actor: string, entity: string, key: strin
 
 function requireInt(value: number, min: number, max: number) {
   if (!Number.isInteger(value) || value < min || value > max) throw new PremiseError(400, `O valor deve ser um número inteiro de ${min} a ${max}.`);
+}
+
+const HOUR_COST_RE = /^\d{1,5}(?:[.,]\d{1,2})?$/;
+
+/** Custo da hora digitado em reais ("50,00" ou "50.00") → centavos `bigint`, sem float; fora de R$ 1,00 a R$ 10.000,00 é recusado. */
+export function parseHourCost(text: string): bigint {
+  const t = text.trim();
+  if (!HOUR_COST_RE.test(t)) throw new PremiseError(400, "Informe o custo da hora em reais, com até 2 casas (ex.: 50,00).");
+  const cents = parseCents(t.replace(",", "."));
+  const [min, max] = PREMISE_LIMITS.custo_hora;
+  if (cents < BigInt(min) || cents > BigInt(max)) throw new PremiseError(400, "O custo da hora deve ficar entre R$ 1,00 e R$ 10.000,00.");
+  return cents;
+}
+
+/** Muda o custo da hora (mesma trava e auditoria das outras premissas). */
+export async function updateHourCost(db: Db, input: { text: string; actor: string }): Promise<TeamPremise> {
+  await requireContador(db, input.actor, "team_premise", "custo_hora");
+  const cents = parseHourCost(input.text);
+  // A coluna é integer em centavos; `cents` já é inteiro e está no intervalo acima, sem float.
+  return updateTeamPremise(db, { key: "custo_hora", value: Number(cents), actor: input.actor });
 }
 
 /** Só o Contador muda premissa (o papel vem da base, não do pedido); toda mudança vai para a auditoria (de → para). */

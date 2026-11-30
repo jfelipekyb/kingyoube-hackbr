@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LockedButton } from "@/components/ui/locked-button";
+import { centsToDecimal } from "@/lib/money";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export interface PremiseRow {
@@ -13,11 +14,16 @@ export interface PremiseRow {
   valor: number;
   unidade: string;
   atualizadoPor: string;
+  /** Valor em centavos, digitado e mostrado em reais ("50,00"). */
+  dinheiro?: boolean;
 }
+
+const reaisText = (cents: number) => centsToDecimal(BigInt(cents)).replace(".", ",");
 
 function Row({ row, canEdit }: { row: PremiseRow; canEdit: boolean }) {
   const router = useRouter();
-  const [value, setValue] = useState(String(row.valor));
+  const initial = row.dinheiro ? reaisText(row.valor) : String(row.valor);
+  const [value, setValue] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const inputId = `premissa-${row.chave}`;
@@ -29,7 +35,7 @@ function Row({ row, canEdit }: { row: PremiseRow; canEdit: boolean }) {
       const res = await fetch("/api/equipe/premissas", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tipo: row.tipo, chave: row.chave, valor: Number(value) }),
+        body: JSON.stringify({ tipo: row.tipo, chave: row.chave, valor: row.dinheiro ? value : Number(value) }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof json.erro === "string" ? json.erro : `Falha (HTTP ${res.status}). Tente de novo em instantes.`);
@@ -50,24 +56,25 @@ function Row({ row, canEdit }: { row: PremiseRow; canEdit: boolean }) {
       </TableCell>
       <TableCell className="text-right">
         <span className="inline-flex items-center gap-1">
+          {row.dinheiro ? <span className="text-rotulo text-muted-foreground">R$</span> : null}
           <input
             id={inputId}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
+            type={row.dinheiro ? "text" : "number"}
+            inputMode={row.dinheiro ? "decimal" : "numeric"}
+            min={row.dinheiro ? undefined : 1}
+            step={row.dinheiro ? undefined : 1}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             readOnly={!canEdit}
             aria-readonly={!canEdit}
             className="h-8 w-20 rounded-kyb-botao border border-kyb-linha bg-kyb-branco px-2 text-right tabular-nums read-only:bg-kyb-canvas"
           />
-          <span className="text-rotulo text-muted-foreground">{row.unidade}</span>
+          {row.dinheiro ? null : <span className="text-rotulo text-muted-foreground">{row.unidade}</span>}
         </span>
       </TableCell>
       <TableCell className="text-right">
         {canEdit ? (
-          <Button size="sm" variant="outline" onClick={save} disabled={busy || value === String(row.valor)}>
+          <Button size="sm" variant="outline" onClick={save} disabled={busy || value === initial}>
             Salvar
           </Button>
         ) : (
