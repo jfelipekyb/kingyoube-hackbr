@@ -20,6 +20,24 @@ Frase de referência: **a IA explica e fala; a regra calcula; o contador decide.
 
 O contador (humano) aparece no topo do organograma, acima da Kim.
 
+## Nomes da equipe (decisão do time em 30/11/2026)
+
+Cada agente tem nome de pessoa e cargo; a `key` e o `name` técnico não mudam (`src/services/equipe/agents.ts`: `person`, `title`, `does`, `meaning`). A Kim fica com o nome coreano; os outros têm nomes japoneses, e o ideograma diz a tarefa. Na tela, o cartão mostra o monograma da inicial em círculo (mesmo padrão da Kim, sem foto nem rosto), "Nome · Cargo", o selo "agente digital" e a frase; na tela Equipe, embaixo de cada cartão, a linha do significado e, no topo, "Na Equipe CBS, cada nome diz o que a pessoa faz."
+
+| Chave (`key`) | Nome | Significado | Cargo | O que faz |
+|---|---|---|---|---|
+| `kim` | Kim | 金, ouro (coreano) | Gestora da equipe | Acompanha o trabalho da equipe e responde, por voz ou texto, o que precisa da sua decisão hoje. Não aprova nada. |
+| `captura` | Hiro | 広, amplo: reúne as notas de toda a carteira | Assistente fiscal | Reúne as notas fiscais de compra e de venda de todos os clientes da carteira. |
+| `apuracao` | Akira | 明, claro: apurar é deixar claro | Analista de apuração | Consulta na Receita Federal a apuração da CBS de cada cliente: débitos, créditos, pagamentos e recolhimentos. |
+| `conciliador` | Yui | 結, laço, unir: liga cada nota ao que a Receita apurou | Analista de conciliação | Compara cada nota fiscal com o que a Receita apurou e separa o que confere do que precisa de atenção. |
+| `conferente` | Shin | 真, verdade | Revisor | Refaz toda a conciliação do zero, de forma independente, e aponta qualquer diferença antes de chegar ao contador. |
+| `analista` | Chie | 知恵, sabedoria | Analista de divergências | Explica cada diferença em linguagem simples: o que aconteceu, quanto vale e o que fazer. |
+| `tesouraria` | Takara | 宝, tesouro | Analista de tesouraria | Prepara o recolhimento pelo adquirente (RAD) e a guia DARF. Nada é pago sem a aprovação do contador. |
+| `vigia` | Mamoru | 守, proteger, guardar | Analista de normas | Acompanha as páginas oficiais da Receita sobre a CBS, avisa quando uma regra muda e encontra o contato do fornecedor. |
+| `mensageiro` | Nobu | 信, confiança; o ideograma de "comunicação" | Assistente de relacionamento | Cobra o fornecedor que não recolheu e envia a guia ao financeiro, por e-mail e WhatsApp (simulado). |
+
+Gênero nos textos: o Hiro, o Akira, a Yui, o Shin, a Chie, a Takara, o Mamoru, o Nobu. As pessoas da demo aparecem como "Ana · Analista do escritório" e "Carlos · Contador", com o selo "pessoa": quem decide é sempre uma pessoa.
+
 ## Rodada da equipe ("Rodar a equipe")
 
 `POST /api/equipe/run` abre uma rodada (`agent_runs`). A tela chama `POST /api/equipe/run/[runId]/[agent]` para cada agente, **na ordem abaixo, uma chamada por agente** (um agente pode precisar de mais de uma chamada; a resposta diz `done: true|false`). Isso evita estourar o tempo de função da Vercel. A tela acompanha por `GET /api/equipe/run/[runId]` a cada 1 s.
@@ -44,6 +62,8 @@ Rodar de novo **não duplica** propostas, contatos nem e-mails (chaves de idempo
 - Linha do tempo à direita com os `agent_events` da rodada, mais recentes em cima.
 - Cartão do Conferente destacado quando termina: verde com "413 de 413" ou vermelho com a lista do que diverge.
 - Botão "Rodar a equipe" e, no fim, chamada "Perguntar à Kim".
+- Faixa **"O que a equipe entregou"** logo abaixo de "Por onde quer começar?" (S13): dinheiro em risco, crédito travado, decisões que esperam o contador, horas devolvidas e o valor dessas horas em R$, cada número com uma frase curta e o link para a tela. Os números saem das mesmas funções da Carteira (`portfolioMetrics`/`portfolioTotals`) e da tela Equipe (`returnedHours`). Sem rodada concluída, a faixa mostra "Ver resultados prontos".
+- Dicas "?" (teclado, toque e leitor de tela) nos termos CBS, conciliação, dinheiro em risco e crédito travado; os mesmos textos em `src/lib/glossary.ts` e no "Glossário em 30 segundos" do `/demo`.
 - Animação leve: cartões entram em sequência; o status pulsa enquanto trabalha. Nada esconde números.
 
 ## Conferente
@@ -67,11 +87,12 @@ Medição = Σ (contagem × minutos-padrão) / 60, com os minutos de `effort_sta
 Tela Equipe mostra:
 - **Medição na carteira de demonstração:** horas da última rodada e acumulado desde o último reset.
 - **Projeção:** (horas da última rodada ÷ clientes da carteira) × N clientes (N editável, padrão 200) = horas por mês; "equivale a X analistas em tempo integral" = horas por mês ÷ 168. Sempre com o rótulo **"projeção, não medição"**.
+- **Valor das horas (S13):** "≈ R$ X por mês em capacidade (projeção, não medição)", com a conta à vista (horas por mês × custo da hora). Premissa `custo_hora` em `team_premises`, em centavos (seed 5000 = R$ 50,00); a conta é em `bigint`: minutos da rodada × clientes da projeção × rodadas por mês × centavos ÷ (60 × clientes da rodada), meio para cima no centavo.
 - As premissas numa tabela editável (só o papel Contador edita; a mudança vai para a auditoria).
 
 ## Organograma (tela Equipe)
 
-- Topo: **Contador (humano) — decide**. Abaixo: **Kim — gestora**. Abaixo: os 8 agentes da Equipe CBS, com o selo "Contratada".
+- Topo: **quem decide é sempre uma pessoa** (Carlos · Contador e Ana · Analista do escritório, selo "pessoa"). Abaixo: **Kim · Gestora da equipe**. Abaixo: os 8 agentes da Equipe CBS, com o selo "Contratada" e a linha do significado do nome.
 - Seção **"Próximas contratações"**: cartões apagados (opacidade baixa, sem clique), com o rótulo "visão do produto — ainda não disponível": Equipe IBS · Faturamento · Cobrança · Conciliação bancária · Rentabilidade da carteira · Obrigações acessórias.
 - Nenhum cartão apagado tem número, tela ou promessa de prazo.
 

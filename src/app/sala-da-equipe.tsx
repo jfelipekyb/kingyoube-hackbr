@@ -9,13 +9,18 @@ import { AgentStatus, type AgentState } from "@/components/ui/agent-status";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { MemberCard, MemberHeading } from "@/components/equipe/member-card";
 import { cn } from "@/lib/utils";
+import { agentLabel, DEMO_PEOPLE } from "@/services/equipe/agents";
+
+const people = [DEMO_PEOPLE.analista, DEMO_PEOPLE.contador];
 import type { RunSnapshot } from "@/services/equipe/snapshot";
 
 export interface AgentCard {
   key: string;
-  name: string;
-  role: string;
+  person: string;
+  title: string;
+  does: string;
 }
 
 const ICONS: Record<string, LucideIcon> = {
@@ -48,7 +53,7 @@ async function call<T>(path: string, method: "GET" | "POST"): Promise<T> {
   return json as T;
 }
 
-export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean; simulado: boolean }) {
+export function SalaDaEquipe({ agents, initial, ready, simulado, delivery }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean; simulado: boolean; delivery?: React.ReactNode }) {
   const [snap, setSnap] = useState<RunSnapshot | null>(initial);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,8 +103,9 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
       clearInterval(poll);
       setCurrent(null);
       setRunning(false);
+      router.refresh();
     }
-  }, [refresh]);
+  }, [refresh, router]);
 
   const finished = snap?.run.status === "concluida";
   const runButton = useRef<HTMLDivElement>(null);
@@ -133,6 +139,7 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
         </div>
       </div>
     </section>
+    {delivery}
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section aria-labelledby="sala-agentes" className="flex flex-col gap-4">
         <div ref={runButton} className="flex flex-wrap items-center gap-3">
@@ -170,12 +177,15 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
                 )}
                 style={{ "--kyb-ordem": i } as React.CSSProperties}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <AgentStatus name={a.name} icon={ICONS[a.key] ?? Inbox} state={state} />
+                <div className="flex items-start justify-between gap-2">
+                  <MemberHeading person={a.person} title={a.title} kind="agente" />
+                  <AgentStatus label={`${a.person}, ${a.title}`} icon={ICONS[a.key] ?? Inbox} state={state} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
                   {isConferente && step?.status === "revisado_ok" ? <StatusBadge tone="conciliado">Conferido do zero</StatusBadge> : null}
                   {isConferente && step?.status === "revisado_divergente" ? <StatusBadge tone="divergente">Diferença apontada</StatusBadge> : null}
                 </div>
-                <p className="text-secundario text-muted-foreground">{a.role}</p>
+                <p className="text-secundario text-muted-foreground">{a.does}</p>
                 <p className={cn("text-sm", step?.summary ? "font-semibold" : "text-muted-foreground")} data-summary>
                   {step?.summary ?? (state === "parado" ? "Aguardando a rodada." : "Trabalhando…")}
                 </p>
@@ -196,7 +206,13 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
             );
           })}
           <li className="flex flex-col gap-2 rounded-kyb border-2 border-kyb-azul bg-kyb-branco p-4 sm:col-span-2 2xl:col-span-3" data-agent="contador">
-            <h2 className="text-base font-semibold">Contador — o que precisa da sua decisão</h2>
+            <h2 className="text-base font-semibold">Quem decide é sempre uma pessoa</h2>
+            <div className="grid gap-3 sm:grid-cols-2" data-sala-pessoas>
+              {people.map((p) => (
+                <MemberCard key={p.person} {...p} kind="pessoa" className="rounded-kyb border border-kyb-linha p-3" />
+              ))}
+            </div>
+            <h3 id="decisoes" className="pt-2 font-semibold">Contador — o que precisa da sua decisão</h3>
             {finished && snap?.decisions ? (
               <>
                 <p className="text-3xl font-bold tabular-nums text-kyb-azul" aria-live="polite">
@@ -231,13 +247,13 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
         <h2 id="sala-linha-do-tempo" className="text-base font-semibold">
           Linha do tempo
         </h2>
-        {conferente?.status === "revisado_ok" ? <p className="mt-1 text-secundario text-kyb-verde-texto">O Conferente refez tudo do zero e não achou diferença.</p> : null}
+        {conferente?.status === "revisado_ok" ? <p className="mt-1 text-secundario text-kyb-verde-texto">O Shin, revisor, refez tudo do zero e não achou diferença.</p> : null}
         {snap && snap.timeline.length > 0 ? (
           <ol className="mt-3 flex max-h-[36rem] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite" aria-relevant="additions" aria-labelledby="sala-linha-do-tempo" tabIndex={0}>
             {snap.timeline.map((e) => (
               <li key={e.id} className="kyb-entrada border-l-2 border-kyb-linha pl-3">
                 <span className="block text-rotulo text-muted-foreground">
-                  {timeFmt.format(new Date(e.at))} · {agents.find((a) => a.key === e.agent)?.name ?? e.agent}
+                  {timeFmt.format(new Date(e.at))} · {agentLabel(e.agent)}
                 </span>
                 <span className={cn("text-secundario", e.status === "revisado_divergente" || e.status === "erro" ? "font-semibold text-kyb-erro" : "")}>{e.summary}</span>
               </li>

@@ -8,7 +8,8 @@ export const maxDuration = 300;
 
 export async function POST(request: Request) {
   if (!isSimulado()) return NextResponse.json({ erro: "reinício só existe no modo SIMULADO" }, { status: 409 });
-  const preparado = await wantsPrepared(request);
+  // Público: volta já com a equipe rodada (`preparado` por padrão); `{ "preparado": false }` só recria a base.
+  const preparado = await wantsPrepared(request, true);
   const db = getDb();
   const result = await reiniciarDemo(db, clientIp(request.headers));
   if (result.status === "indisponivel") {

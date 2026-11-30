@@ -14,4 +14,6 @@ export const TEAM_PREMISES = [
   { key: "rodadas_por_mes", label: "Rodadas por mês (uma rodada = um mês de conferência da carteira)", value: 1 },
   { key: "clientes_projecao", label: "Clientes na projeção", value: 200 },
   { key: "horas_pessoa_mes", label: "Horas de trabalho de uma pessoa por mês", value: 168 },
+  // Centavos (R$ 50,00): valor de uma hora de trabalho no escritório, para mostrar a capacidade em reais.
+  { key: "custo_hora", label: "Custo de uma hora de trabalho do escritório", value: 5000 },
 ] as const;

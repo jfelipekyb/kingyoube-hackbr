@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/under-construction";
+import { Dica } from "@/components/ui/dica";
 import { RadStateBadge } from "@/components/rad/rad-state-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RunTeamEmpty } from "@/components/demo/run-team-empty";
@@ -34,7 +35,12 @@ export default async function RadPage({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader
         title="RAD — recolhimento como adquirente"
-        description="A Tesouraria prepara a proposta, uma pessoa envia e o contador decide. Elegibilidade legal é decisão do contador; o valor sugerido é o crédito travado."
+        description={
+          <>
+            A Takara, analista de tesouraria, prepara a proposta de <Dica id="rad">RAD</Dica>, uma pessoa envia e o contador decide; só com a aprovação sai o <Dica id="darf" />. Elegibilidade
+            legal é decisão do contador; o valor sugerido é o crédito travado.
+          </>
+        }
       />
       <form className="mb-4 flex flex-wrap items-end gap-3" action="/rad">
         <label className="flex flex-col gap-1 text-sm">

@@ -1,7 +1,7 @@
 // Smoke pós-deploy: npm run smoke -- https://hackbrasil.kingyoube.com
 // Só funciona em modo SIMULADO (reinício da demo e Receita simulada). Não usa nem imprime segredo.
-// Começa e termina reiniciando a demonstração, para não deixar a base pública mexida.
-import { findCompanyId, findProposalId } from "./smoke-lib";
+// Começa reiniciando sem rodada (`preparado: false`) e termina reiniciando já preparada (`preparado: true`), para deixar a demo pública pronta.
+import { findCompanyId, findProposalId, RESTART_BODY, restartMatches } from "./smoke-lib";
 
 const base = (process.argv[2] ?? "").replace(/\/+$/, "");
 if (!/^https?:\/\/[^/]+/.test(base)) {
@@ -41,9 +41,9 @@ async function http(path: string, init: { method?: "GET" | "POST"; body?: unknow
   return { status: res.status, text, json, headers: res.headers };
 }
 
-async function restart(label: string) {
+async function restart(label: string, phase: keyof typeof RESTART_BODY) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await http("/api/demo/reiniciar", { method: "POST" });
+    const r = await http("/api/demo/reiniciar", { method: "POST", body: RESTART_BODY[phase] });
     if (r.status === 429) {
       const wait = Number(r.headers.get("retry-after") ?? "60");
       console.log(`AGUARDA [${elapsed()}] reinício limitado a 1 por minuto; nova tentativa em ${wait} s`);
@@ -51,8 +51,9 @@ async function restart(label: string) {
       continue;
     }
     check(r.status === 200, `${label}: reiniciar devolveu HTTP ${r.status}`);
+    check(restartMatches(r.json, phase), `${label}: reiniciar não devolveu preparado ${RESTART_BODY[phase].preparado}`);
     const counts = r.json.counts as { companies: number; invoices: number };
-    ok(`${label}: base recriada com ${counts.companies} clientes e ${counts.invoices} notas`);
+    ok(`${label}: base recriada com ${counts.companies} clientes e ${counts.invoices} notas${RESTART_BODY[phase].preparado ? ", com a equipe já rodada" : ", sem rodada"}`);
     return;
   }
   throw new SmokeError(`${label}: reinício continuou limitado`);
@@ -162,7 +163,7 @@ async function main() {
   let failed = false;
   console.log(`Smoke em ${base}`);
   try {
-    await restart("início");
+    await restart("início", "inicio");
     await panel();
     await teamRound();
     await kim();
@@ -172,7 +173,7 @@ async function main() {
     console.error(`FALHOU  [${elapsed()}] ${e instanceof Error ? e.message : String(e)}`);
   } finally {
     try {
-      await restart("fim");
+      await restart("fim", "fim");
     } catch (e) {
       failed = true;
       console.error(`FALHOU  [${elapsed()}] ${e instanceof Error ? e.message : String(e)}`);

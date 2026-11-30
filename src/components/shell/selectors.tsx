@@ -2,6 +2,8 @@
 
 import { useTransition } from "react";
 import { selectCompany, switchRole } from "@/app/actions";
+import { KindBadge } from "@/components/equipe/member-card";
+import { personLabel } from "@/services/equipe/agents";
 
 const selectClass =
   "h-9 min-w-0 flex-1 rounded-kyb-botao border border-kyb-linha bg-kyb-branco px-2.5 text-sm text-kyb-azul transition-colors duration-150 ease-kyb hover:border-kyb-azul focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kyb-azul-2 disabled:opacity-60 lg:flex-none";
@@ -43,10 +45,11 @@ export function RoleSelector({ value, users }: { value: string; users: { role: s
       >
         {users.map((u) => (
           <option key={u.role} value={u.role}>
-            {u.name} ({u.role})
+            {personLabel(u.role) ?? u.name}
           </option>
         ))}
       </select>
+      <KindBadge kind="pessoa" />
     </label>
   );
 }

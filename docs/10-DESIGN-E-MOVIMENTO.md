@@ -75,8 +75,8 @@ Objetivo: um jurado ou um contador entende o produto em **um minuto**, sem ningu
 | # | Elemento | Texto do passo |
 |---|---|---|
 | 1 | Logo | "Esta é a Equipe CBS da KingYouBe: agentes que fazem o trabalho repetitivo do escritório. Você só decide." |
-| 2 | Botão "Rodar a equipe" | "Clique aqui e veja a equipe trabalhar: capturar notas, buscar a apuração na Receita, conciliar e conferir." |
-| 3 | Cartão do Conferente | "O Conferente refaz tudo do zero. Nenhum agente aprova o próprio trabalho." |
+| 2 | Botão "Rodar a equipe" | "Clique aqui e veja a equipe trabalhar: o Hiro reúne as notas, o Akira busca a apuração na Receita, a Yui concilia e o Shin confere." |
+| 3 | Cartão do Shin (Conferente) | "O Shin, revisor, refaz tudo do zero. Nenhum agente aprova o próprio trabalho." |
 | 4 | Botão da Kim | "Pergunte à Kim o que precisa de decisão hoje. Ela responde por voz, com os números da base." |
 | 5 | Carteira | "Os clientes aparecem em ordem de dinheiro em risco. Comece pelo primeiro." |
 | 6 | Fila do contador (RAD) | "Guia de recolhimento só sai com a aprovação do contador. A trava está no servidor." |

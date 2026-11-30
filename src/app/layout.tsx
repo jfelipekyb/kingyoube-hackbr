@@ -16,6 +16,9 @@ import { formatDateBR } from "@/lib/dates";
 import { currentCompanyId, currentUser } from "@/lib/demo-session";
 import { DEMO_USERS } from "@/seed/demo-data";
 import { listCompanies } from "@/services/carteira";
+import { isSimulado } from "@/lib/config";
+import { personLabel } from "@/services/equipe/agents";
+import { RestartButton } from "./demo/restart-button";
 
 const georama = Georama({
   subsets: ["latin"],
@@ -55,14 +58,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <Link href="/" className="rounded-kyb-botao focus-visible:outline-2 focus-visible:outline-kyb-azul-2 lg:hidden" data-tour="logo">
                   <Logo variant="positivo" className="h-7" />
                 </Link>
-                <HeaderContext summary={`${OFFICE_NAME} · ${user.name}`}>
+                <HeaderContext summary={`${OFFICE_NAME} · ${personLabel(user.role) ?? user.name}`}>
                   <div className="text-sm font-semibold">{OFFICE_NAME}</div>
                   <CompanySelector companies={companies} value={companyId} />
                   {demoRoleSwitchEnabled() ? (
                     <RoleSelector value={user.role} users={DEMO_USERS.map((u) => ({ role: u.role, name: u.name }))} />
                   ) : (
                     <span className="text-sm text-muted-foreground">
-                      {user.name} ({user.role})
+                      {personLabel(user.role) ?? user.name} · pessoa
                     </span>
                   )}
                   {mode === "SIMULADO" ? (
@@ -94,7 +97,8 @@ function SidebarContent() {
         <span className="mt-2 block text-rotulo text-kyb-branco/75">Equipe CBS · Hack Brasil 2026</span>
       </Link>
       <Nav />
-      <div className="mt-auto px-3 text-secundario text-kyb-branco/75">
+      <div className="mt-auto flex flex-col gap-3 px-3 text-secundario text-kyb-branco/75">
+        {isSimulado() ? <RestartButton compact /> : null}
         <Link href="/demo" className="underline underline-offset-4 hover:text-kyb-branco">
           Roteiro e reinício da demonstração
         </Link>
