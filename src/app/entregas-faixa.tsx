@@ -36,7 +36,7 @@ export function EntregasFaixa({ delivery, simulado, terms }: { delivery: TeamDel
           <Item label={terms?.travado ?? "Crédito travado"} value={formatBRL(delivery.lockedCents)} testId="faixa-travado" href="/rad" cta="Ver no RAD">
             Volta quando o fornecedor recolher ou quando a Receita confirmar o pagamento do RAD.
           </Item>
-          <Item label="Decisões que esperam o contador" value={delivery.decisions} testId="faixa-decisoes" href="/rad" cta="Ir para a fila do contador">
+          <Item label="Decisões que esperam o contador" value={delivery.decisions} testId="faixa-decisoes" href="#decisoes" cta="Ver as decisões">
             Só o Carlos, contador, aprova ou recusa.
           </Item>
           <Item label="Horas devolvidas" value={`${h1.format(delivery.lastRunHours)} h`} testId="faixa-horas" href="/equipe" cta="Ver a conta na Equipe">
