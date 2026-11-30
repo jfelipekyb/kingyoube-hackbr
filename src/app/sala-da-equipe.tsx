@@ -53,7 +53,7 @@ async function call<T>(path: string, method: "GET" | "POST"): Promise<T> {
   return json as T;
 }
 
-export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean; simulado: boolean }) {
+export function SalaDaEquipe({ agents, initial, ready, simulado, delivery }: { agents: AgentCard[]; initial: RunSnapshot | null; ready: boolean; simulado: boolean; delivery?: React.ReactNode }) {
   const [snap, setSnap] = useState<RunSnapshot | null>(initial);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,8 +103,9 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
       clearInterval(poll);
       setCurrent(null);
       setRunning(false);
+      router.refresh();
     }
-  }, [refresh]);
+  }, [refresh, router]);
 
   const finished = snap?.run.status === "concluida";
   const runButton = useRef<HTMLDivElement>(null);
@@ -138,6 +139,7 @@ export function SalaDaEquipe({ agents, initial, ready, simulado }: { agents: Age
         </div>
       </div>
     </section>
+    {delivery}
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section aria-labelledby="sala-agentes" className="flex flex-col gap-4">
         <div ref={runButton} className="flex flex-wrap items-center gap-3">
