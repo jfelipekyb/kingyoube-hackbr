@@ -14,8 +14,12 @@ export async function POST(request: Request) {
   const db = getDb();
   const done = await hasFinishedRun(db);
   if (done) return NextResponse.json({ ok: true, status: "pronta", runId: done });
-  // Cada chamada fica no servidor até a equipe terminar: uma por minuto por IP.
-  const retry = await limitPerIp(db, { action: "demo.preparar", ip: clientIp(request.headers) });
+  // Cada chamada fica no servidor até a equipe terminar: uma por minuto por IP e uma por minuto no total
+  // (quem chega depois acompanha a mesma rodada pelo GET).
+  const ip = clientIp(request.headers);
+  const retry =
+    (await limitPerIp(db, { action: "demo.preparar", ip })) ??
+    (await limitPerIp(db, { action: "demo.preparar.global", ip: "todos" }));
   if (retry) return NextResponse.json({ erro: `A equipe já está rodando. Tente de novo em ${retry} s.` }, { status: 429, headers: { "retry-after": String(retry) } });
   try {
     const result = await prepareDemo(db, { actor: "sistema:demo" });
